@@ -1,7 +1,7 @@
 /* SalimTrx service worker — network first, cache as offline fallback.
    Only same-origin GETs are cached; Supabase data always goes to the network. */
-const CACHE_NAME = 'salimtrx-v9';
-const CORE = ['/', '/index.html', '/content.json', '/assets/site.css?v=3', '/assets/games.css?v=8', '/assets/shared.js?v=2', '/assets/app.js?v=4', '/assets/games.js?v=9', '/assets/studio.js?v=1', '/assets/arcade.js?v=5', '/manifest.json', '/pic/icon-192.png'];
+const CACHE_NAME = 'salimtrx-v10';
+const CORE = ['/', '/index.html', '/content.json', '/assets/site.css?v=3', '/assets/games.css?v=9', '/assets/shared.js?v=2', '/assets/app.js?v=4', '/assets/games.js?v=10', '/assets/studio.js?v=1', '/assets/arcade.js?v=5', '/manifest.json', '/pic/icon-192.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE)).catch(() => {}));

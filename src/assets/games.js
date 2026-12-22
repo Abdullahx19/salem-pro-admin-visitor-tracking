@@ -515,7 +515,8 @@
   const FRIENDS = {
     khalid: { skin: '#e2ae86', dark: '#b98058', hair: '#2b1b15', shine: '#6a4838' },
     numair: { skin: '#c98e63', dark: '#98613d', hair: '#1b1210', shine: '#54403a' },
-    adam: { skin: '#e6b48c', dark: '#b8825a', hair: '#3a2417', shine: '#7d563b' }
+    adam: { skin: '#e6b48c', dark: '#b8825a', hair: '#3a2417', shine: '#7d563b' },
+    nizar: { skin: '#dca57a', dark: '#a9744b', hair: '#20150f', shine: '#5d463a' }
   };
   /* turn: 0 = facing us, 1 = looking to the right */
   function drawHead(x, who, outfit, o) {
@@ -548,6 +549,14 @@
       if (outfit === 'scout') {   // goggles pushed up on his forehead
         shape(x, null, '#1f2937', 6, c => { c.moveTo(-33, -141); c.quadraticCurveTo(0, -152, 33, -141); });
         [-1, 1].forEach(s => { shape(x, '#7fe3ff', '#f0c24b', 3.5, oval(s * 12, -148, 10.5, 8)); shape(x, 'rgba(255,255,255,.8)', null, 0, oval(s * 12 - 3, -151, 3.5, 2)); });
+      }
+    } else if (who === 'nizar') {
+      // Nizar: thick wavy hair parted on one side
+      shape(x, P.hair, null, 0, c => { c.moveTo(-34, -114); c.quadraticCurveTo(-41, -148, -28, -163); c.quadraticCurveTo(-8, -180, 16, -173); c.quadraticCurveTo(40, -164, 34, -114); c.quadraticCurveTo(32, -132, 27, -141); c.quadraticCurveTo(12, -136, 2, -147); c.quadraticCurveTo(-8, -134, -24, -137); c.quadraticCurveTo(-31, -130, -34, -114); });
+      [[2, -148, 0, -162, 12, -169], [8, -146, 12, -158, 25, -160], [-4, -146, -12, -160, -4, -171], [-12, -141, -26, -150, -20, -163]].forEach(w => shape(x, null, P.shine, 2.4, c => { c.moveTo(w[0], w[1]); c.quadraticCurveTo(w[2], w[3], w[4], w[5]); }));
+      if (outfit === 'inventor') {   // headset with a microphone
+        shape(x, null, '#0f172a', 7, c => { c.moveTo(-36, -122); c.bezierCurveTo(-42, -190, 42, -190, 36, -122); }); shape(x, null, '#22d3ee', 3, c => { c.moveTo(-36, -122); c.bezierCurveTo(-42, -190, 42, -190, 36, -122); });
+        [-1, 1].forEach(s => shape(x, '#22d3ee', '#0f172a', 3, boxPath(s * 37 - 7, -130, 14, 25, 6))); shape(x, null, '#0f172a', 3, c => { c.moveTo(-37, -106); c.quadraticCurveTo(-32, -90, -14, -92); }); shape(x, '#0f172a', null, 0, oval(-13, -92, 4.5, 3.5));
       }
     } else {
       // Numair: short at the sides, a tall crown of tight curls on top
@@ -2922,8 +2931,553 @@
     fortWall(s, c);
   }
 
+  /* ═══════════════════════════════════════════
+     GAME 6 — NIZAR ROBOTIC
+     Build a robot from parts, choose its super power, then fight with it.
+     For ages 9 and up: every part costs power cells, fire > ice > electricity > fire,
+     attacks cost energy, and a block at the right moment stuns the other robot.
+     Lengths are robot units (a robot is about 200 tall); x = 0 is the middle of the arena.
+  ═══════════════════════════════════════════ */
+  SONGS.robot = { bpm: 148,
+    bass: [40,0,40,40,0,40,43,0, 40,0,40,40,0,47,45,0, 36,0,36,36,0,36,40,0, 38,0,38,38,0,45,42,0],
+    lead: [64,0,67,0,71,0,69,67, 64,0,67,71,74,0,71,0, 72,0,71,67,64,0,67,0, 66,0,69,74,78,0,74,0] };
+  const ELEM = { fire: ['🔥', '#ff7a1a', 'نار'], ice: ['❄️', '#5cd4ff', 'جليد'], elec: ['⚡', '#ffe23d', 'كهرباء'] };
+  const BEATS = { fire: 'ice', ice: 'elec', elec: 'fire' };
+  const PAINTS = [['#e11d38', '#7d0a1a'], ['#2f6bff', '#12307f'], ['#12a866', '#07532f'], ['#ffc21a', '#8f6200'], ['#8b45f0', '#431a86'], ['#ff7a1a', '#8c3a02'], ['#f2f5fa', '#76829a'], ['#2c3246', '#0b0e1a'], ['#ff66b0', '#97215a'], ['#19c6d6', '#075f6b']];
+  // c = power cells, p = price in gears
+  const PARTS = {
+    head: {
+      antenna: { n: 'اللاقط', c: 1, p: 0, d: 'طاقة ترجع أسرع', reg: 1.12 },
+      visor: { n: 'القنّاص', c: 2, p: 60, d: 'ضربات حاسمة ١٦٪', crit: 0.16 },
+      dome: { n: 'الفارس', c: 2, p: 80, d: 'درع أقوى ووقت صدّ أطول', gd: 40, pf: 0.07 },
+      horn: { n: 'الثور', c: 3, p: 130, d: 'ضرر +١٤٪', dmg: 1.14 },
+      brain: { n: 'العبقري', c: 3, p: 180, d: 'القوة الخارقة تتعبى أسرع', sup: 1.45 },
+      falcon: { n: 'الصقر', c: 4, p: 270, d: 'حاسمة ١٢٪ وطاقة أكثر', crit: 0.12, en: 30, reg: 1.12 }
+    },
+    body: {
+      steel: { n: 'الفولاذ', c: 2, p: 0, d: 'متوازن', hp: 100 },
+      light: { n: 'الريشة', c: 1, p: 0, d: 'سريع لكن ضعيف', hp: 84, spd: 1.14 },
+      fire: { n: 'الفرن', c: 3, p: 140, d: 'درع نار', hp: 112, el: 'fire' },
+      ice: { n: 'الثلاجة', c: 3, p: 140, d: 'درع جليد', hp: 112, el: 'ice' },
+      elec: { n: 'البطارية', c: 3, p: 140, d: 'درع كهرباء', hp: 112, el: 'elec' },
+      tank: { n: 'الدبابة', c: 4, p: 210, d: 'قوي جداً لكن بطيء', hp: 150, spd: 0.86, df: 0.08 }
+    },
+    // w wind-up, a active, r recovery (seconds), kb push, gb damage to a guard
+    arm: {
+      fist: { n: 'القبضات', c: 1, p: 0, d: 'سريعة وقصيرة', w: 0.1, a: 0.08, r: 0.16, dmg: 6.5, reach: 104, e: 10, kb: 90, gb: 10 },
+      blade: { n: 'خنجر النار', c: 2, p: 60, d: 'يوصل بعيد ويحرق', el: 'fire', w: 0.17, a: 0.1, r: 0.24, dmg: 10, reach: 142, e: 15, kb: 120, gb: 13 },
+      claw: { n: 'المخلب', c: 2, p: 90, d: 'يسحب المنافس لعندك', w: 0.2, a: 0.14, r: 0.28, dmg: 10, reach: 215, e: 18, kb: -330, gb: 12 },
+      cannon: { n: 'مدفع الثلج', c: 3, p: 120, d: 'يرمي من بعيد ويبطّئ', el: 'ice', w: 0.24, a: 0.06, r: 0.36, dmg: 9, reach: 420, e: 19, kb: 70, gb: 12, shot: true },
+      drill: { n: 'مثقاب البرق', c: 3, p: 150, d: 'أربع ضربات متتالية', el: 'elec', w: 0.22, a: 0.36, r: 0.26, dmg: 4.4, reach: 122, e: 22, kb: 26, gb: 9, ticks: 4 },
+      hammer: { n: 'المطرقة', c: 4, p: 190, d: 'بطيئة لكن تكسر الدرع', w: 0.36, a: 0.1, r: 0.36, dmg: 21, reach: 132, e: 27, kb: 300, gb: 46 }
+    },
+    leg: {
+      boots: { n: 'الأحذية', c: 1, p: 0, d: 'عادية', spd: 1, jmp: 1 },
+      wheels: { n: 'العجلات', c: 2, p: 50, d: 'سرعة عالية', spd: 1.32, jmp: 0.86 },
+      spring: { n: 'النوابض', c: 2, p: 70, d: 'قفزة مزدوجة', spd: 1.02, jmp: 1.12, air: 1 },
+      spider: { n: 'العنكبوت', c: 3, p: 130, d: 'ثابت وما يندفع', spd: 1.02, jmp: 0.95, hold: 0.35, df: 0.07 },
+      jet: { n: 'النفّاث', c: 4, p: 220, d: 'سريع ويطير', spd: 1.2, jmp: 1.05, air: 1, glide: true }
+    },
+    pow: {
+      wave: { n: 'موجة النار', c: 1, p: 0, e: '🔥', d: 'اقفز فوقها أو تحترق', el: 'fire' },
+      heal: { n: 'درع الطاقة', c: 2, p: 60, e: '🛡️', d: 'يصلّحك ويحميك' },
+      ice: { n: 'التجميد', c: 2, p: 90, e: '❄️', d: 'يجمّد المنافس', el: 'ice' },
+      bolt: { n: 'الصاعقة', c: 3, p: 140, e: '🌩️', d: 'أربع صواعق تلاحقه', el: 'elec' },
+      storm: { n: 'الإعصار', c: 3, p: 170, e: '🌪️', d: 'يسحبه ويدوّره' },
+      laser: { n: 'الليزر', c: 4, p: 260, e: '🔆', d: 'شعاع يخترق الدرع' }
+    }
+  };
+  const SLOTS = [['head', '🤖', 'الرأس'], ['body', '🛡️', 'الجسم'], ['arm', '⚔️', 'السلاح'], ['leg', '🦿', 'الأرجل'], ['pow', '✨', 'القوة'], ['col', '🎨', 'اللون']];
+  const BUILD0 = { head: 'antenna', body: 'steel', arm: 'fist', leg: 'boots', pow: 'wave', col: 1, name: 'رعد' };
+  const RNAMES = ['رعد', 'صقر', 'برق', 'نمر', 'بركان', 'فولاذ', 'عاصفة', 'ذيب', 'شهاب', 'تنين', 'سيف', 'إعصار'];
+  const bd = (head, body, arm, leg, pow, col, name) => ({ head, body, arm, leg, pow, col, name });
+  const RIVBOTS = [
+    bd('antenna', 'steel', 'fist', 'boots', 'wave', 6, 'صامولة'), bd('visor', 'light', 'fist', 'wheels', 'heal', 9, 'برغي'), bd('horn', 'steel', 'hammer', 'boots', 'wave', 5, 'مطرقان'), bd('antenna', 'fire', 'claw', 'spring', 'ice', 2, 'الكمّاشة'), bd('horn', 'fire', 'blade', 'spider', 'wave', 0, 'سيّاف النار'),
+    bd('visor', 'ice', 'cannon', 'wheels', 'ice', 1, 'قنّاص الثلج'), bd('brain', 'elec', 'drill', 'boots', 'bolt', 3, 'المثقاب'), bd('dome', 'tank', 'hammer', 'boots', 'heal', 7, 'الجدار'), bd('falcon', 'light', 'blade', 'jet', 'storm', 4, 'النسر'), bd('dome', 'ice', 'claw', 'spider', 'ice', 9, 'وحش الجليد'),
+    bd('brain', 'fire', 'cannon', 'jet', 'bolt', 5, 'الطيّار'), bd('visor', 'elec', 'drill', 'spring', 'storm', 8, 'الزوبعة'), bd('horn', 'tank', 'blade', 'wheels', 'wave', 0, 'البلدوزر'), bd('falcon', 'ice', 'hammer', 'spring', 'laser', 6, 'المدمّر'), bd('falcon', 'elec', 'drill', 'jet', 'laser', 7, 'تيتان')
+  ];
+  const RARENA = ['ورشة مسقط', 'قلعة نزوى', 'ملعب النجوم'];
+  const RMODE = { nor: { d: 0, hp: 0.95, dmg: 0.85, mul: 1, g: 1 }, pro: { d: 0.22, hp: 1.05, dmg: 0.95, mul: 1.4, g: 1.3 }, leg: { d: 0.45, hp: 1.18, dmg: 1.08, mul: 1.8, g: 1.6 } };
+
+  function botStats(b) {
+    const H = PARTS.head[b.head], B = PARTS.body[b.body], L = PARTS.leg[b.leg];
+    return { hp: B.hp, df: (B.df || 0) + (L.df || 0), spd: 205 * L.spd * (B.spd || 1), jmp: 560 * L.jmp, air: L.air || 0, glide: !!L.glide, hold: L.hold || 1, el: B.el, en: 100 + (H.en || 0), reg: 23 * (H.reg || 1), crit: H.crit || 0, dmg: H.dmg || 1, sup: H.sup || 1, gd: 60 + (H.gd || 0), pf: 0.15 + (H.pf || 0) };
+  }
+  const botCells = b => ['head', 'body', 'arm', 'leg', 'pow'].reduce((n, s) => n + PARTS[s][b[s]].c, 0);
+  const elMul = (a, d) => (!a || !d ? 1 : BEATS[a] === d ? 1.35 : BEATS[d] === a ? 0.72 : 1);
+
+  /* ── drawing a robot: feet at (0,0), facing right ── */
+  const IRON = '#aab4c6', IRON2 = '#6d7890', DK = '#161a2b';
+  const seg = (x, col, w, pts) => { shape(x, null, DK, w + 6, c => pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])))); shape(x, null, col, w, c => pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])))); };
+  function botLegs(x, k, P, o) {
+    const ph = o.walk || 0, m = o.move || 0, air = o.air;
+    if (k === 'boots') [-1, 1].forEach(s => {
+      const a = ph + (s > 0 ? Math.PI : 0), fx = s * 19 + Math.sin(a) * 25 * m, fy = air ? -6 - (s > 0 ? 12 : 0) : -Math.max(0, Math.cos(a)) * 15 * m, h = [s * 15, -66], n = knee(h, [fx, fy - 14], 28, -1);
+      seg(x, IRON, 12, [h, n, [fx, fy - 14]]); shape(x, IRON2, DK, 3, oval(n[0], n[1], 9, 9));
+      shape(x, P[0], DK, 3.5, c => { c.moveTo(fx - 17, fy); c.lineTo(fx - 15, fy - 20); c.lineTo(fx + 8, fy - 22); c.quadraticCurveTo(fx + 27, fy - 16, fx + 28, fy); c.closePath(); });
+    });
+    else if (k === 'wheels') {
+      shape(x, P[1], DK, 3.5, poly([[-24, -68], [24, -68], [40, -34], [-40, -34]])); shape(x, '#2a3044', DK, 4, boxPath(-56, -38, 112, 38, 19));
+      [-36, 0, 36].forEach(a => { shape(x, IRON, DK, 2.5, oval(a, -19, 13, 13)); shape(x, null, IRON2, 3, c => { for (let i = 0; i < 3; i++) { const q = ph * 1.6 + i * TAU / 3; c.moveTo(a, -19); c.lineTo(a + Math.cos(q) * 10, -19 + Math.sin(q) * 10); } }); });
+    } else if (k === 'spring') [-1, 1].forEach(s => {
+      const fx = s * 22 + Math.sin(ph + (s > 0 ? 2 : 0)) * 14 * m, fy = -Math.abs(Math.sin(ph + s)) * 13 * m + (air ? 8 : 0);
+      shape(x, null, DK, 8, c => { for (let i = 0; i <= 8; i++) c.lineTo(lerp(s * 15, fx, i / 8) + (i % 2 ? 11 : -11), lerp(-66, fy - 12, i / 8)); }); shape(x, null, '#e8edf6', 4, c => { for (let i = 0; i <= 8; i++) c.lineTo(lerp(s * 15, fx, i / 8) + (i % 2 ? 11 : -11), lerp(-66, fy - 12, i / 8)); });
+      shape(x, P[0], DK, 3.5, boxPath(fx - 20, fy - 14, 42, 14, 6));
+    });
+    else if (k === 'spider') {
+      [-2, -1, 1, 2].forEach(i => { const s = Math.sign(i), far = Math.abs(i) === 2, a = ph + i * 1.7, fx = s * (far ? 66 : 32) + Math.sin(a) * 12 * m, fy = -Math.max(0, Math.cos(a)) * 10 * m + (air ? -8 : 0); seg(x, far ? IRON2 : IRON, 8, [[s * 14, -58], [s * (far ? 58 : 38), -72], [fx, fy - 5]]); shape(x, P[0], DK, 2.5, oval(s * (far ? 58 : 38), -72, 7, 7)); });
+      shape(x, P[1], DK, 3.5, oval(0, -58, 33, 15));
+    } else {
+      const fl = 26 + 12 * Math.sin((o.t || 0) * 34) + (air ? 20 : 0);
+      shape(x, 'rgba(255,140,30,.9)', null, 0, c => { c.moveTo(-15, -24); c.quadraticCurveTo(0, -20 + fl * 1.5, 15, -24); }); shape(x, '#fff3a8', null, 0, c => { c.moveTo(-8, -24); c.quadraticCurveTo(0, -20 + fl * 0.8, 8, -24); });
+      shape(x, P[0], DK, 3.5, c => { c.moveTo(-32, -68); c.lineTo(32, -68); c.quadraticCurveTo(28, -34, 18, -24); c.lineTo(-18, -24); c.quadraticCurveTo(-28, -34, -32, -68); }); shape(x, IRON, DK, 3, boxPath(-20, -30, 40, 9, 4));
+      [-1, 1].forEach(s => shape(x, P[1], DK, 3, poly([[s * 28, -62], [s * 52, -28], [s * 23, -38]])));
+    }
+  }
+  function botBody(x, k, P, o) {
+    const w = k === 'tank' ? 56 : k === 'light' ? 34 : 45, T = o.t || 0;
+    if (k === 'ice') [[-46, -128, -0.7], [46, -128, 0.7], [-52, -98, -1.3], [52, -98, 1.3]].forEach(([a, b, r]) => { x.save(); x.translate(a, b); x.rotate(r); shape(x, '#c6f4ff', '#2b7ba0', 3, poly([[-9, 6], [0, -28], [9, 6]])); x.restore(); });
+    if (k === 'elec') [-1, 1].forEach(s => { shape(x, '#ffe23d', DK, 3, boxPath(s * 26 - 8, -152, 16, 18, 3)); });
+    if (k === 'light') shape(x, P[0], DK, 3.5, c => { c.moveTo(-36, -138); c.lineTo(36, -138); c.quadraticCurveTo(38, -110, 18, -96); c.lineTo(24, -62); c.lineTo(-24, -62); c.lineTo(-18, -96); c.quadraticCurveTo(-38, -110, -36, -138); });
+    else shape(x, P[0], DK, 4, boxPath(-w, -140, w * 2, 80, k === 'tank' ? 16 : 20));
+    shape(x, 'rgba(255,255,255,.28)', null, 0, boxPath(-w + 7, -134, w * 1.1, 9, 4)); if (k !== 'light') shape(x, P[1], null, 0, boxPath(-w + 4, -76, w * 2 - 8, 12, 5));
+    if (k === 'tank') { [-1, 1].forEach(s => { [-128, -84].forEach(y => shape(x, IRON, DK, 2, oval(s * 45, y, 5, 5))); shape(x, IRON, DK, 3.5, oval(s * 55, -128, 17, 15)); }); }
+    const el = PARTS.body[k].el, gl = el ? ELEM[el][1] : '#7df3ff';
+    if (k === 'fire') { shape(x, '#3a0d05', DK, 3.5, boxPath(-26, -122, 52, 38, 8)); const f = 4 * Math.sin(T * 13); shape(x, '#ff7a1a', null, 0, c => { c.moveTo(-20, -87); c.quadraticCurveTo(-20, -106, -9, -114 - f); c.quadraticCurveTo(-6, -104, 1, -118 + f); c.quadraticCurveTo(12, -108, 12, -112 - f); c.quadraticCurveTo(22, -98, 20, -87); }); shape(x, '#ffe23d', null, 0, oval(0, -91, 10, 6)); }
+    else if (k === 'elec') { shape(x, '#1b2036', DK, 3.5, boxPath(-26, -124, 52, 44, 8)); shape(x, '#ffe23d', '#8f6200', 2, poly([[5, -121], [-14, -99], [-2, -99], [-6, -83], [14, -106], [2, -106]])); }
+    else { shape(x, '#1b2036', DK, 3, oval(0, -104, 17, 17)); x.globalAlpha *= 0.7 + 0.3 * Math.sin(T * 4); shape(x, gl, null, 0, oval(0, -104, 11, 11)); x.globalAlpha = 1; shape(x, 'rgba(255,255,255,.8)', null, 0, oval(-4, -108, 3.5, 3)); }
+  }
+  function botHead(x, k, P, o) {   // neck at (0,0)
+    const T = o.t || 0, ey = o.ko ? '#5a6478' : o.mad ? '#ff3b3b' : '#6ff5ff';
+    shape(x, IRON2, DK, 3, boxPath(-10, -8, 20, 14, 3));
+    const eye = (a, b, r) => { if (o.ko) shape(x, null, '#fff', 3.5, c => { c.moveTo(a - r, b - r); c.lineTo(a + r, b + r); c.moveTo(a + r, b - r); c.lineTo(a - r, b + r); }); else { shape(x, ey, null, 0, oval(a, b, r, r * 1.15)); shape(x, '#fff', null, 0, oval(a - r * 0.3, b - r * 0.4, r * 0.35, r * 0.35)); } };
+    if (k === 'antenna') { shape(x, null, DK, 4, c => { c.moveTo(0, -52); c.lineTo(0, -68); }); shape(x, Math.sin(T * 6) > 0 ? '#ff5252' : '#ffd54f', DK, 2.5, oval(0, -73, 6.5, 6.5)); shape(x, P[0], DK, 4, boxPath(-32, -54, 64, 48, 15)); shape(x, '#141a30', null, 0, boxPath(-20, -45, 48, 25, 10)); eye(-4, -32, 6.5); eye(16, -32, 6.5); shape(x, null, DK, 3, c => { c.moveTo(-2, -14); c.lineTo(16, -14); }); }
+    if (k === 'visor') { shape(x, P[0], DK, 4, c => { c.moveTo(-31, -8); c.quadraticCurveTo(-38, -58, 2, -58); c.quadraticCurveTo(36, -56, 33, -8); c.closePath(); }); shape(x, '#141a30', DK, 3, boxPath(-14, -44, 56, 19, 8)); if (o.ko) eye(18, -35, 6); else { shape(x, ey, null, 0, boxPath(-8, -38, 44, 7, 3)); shape(x, '#fff', null, 0, oval(18 + 13 * Math.sin(T * 4), -34.5, 4, 3.4)); } shape(x, P[1], DK, 3, oval(-22, -28, 9, 12)); shape(x, null, IRON, 3, c => { c.moveTo(-24, -40); c.lineTo(-30, -66); }); }
+    if (k === 'dome') { shape(x, IRON, DK, 4, c => { c.moveTo(-32, -6); c.lineTo(-32, -34); c.quadraticCurveTo(-30, -62, 2, -62); c.quadraticCurveTo(34, -62, 35, -34); c.lineTo(35, -6); c.closePath(); }); shape(x, '#141a30', DK, 3, poly([[-12, -40], [36, -40], [36, -28], [-12, -28]])); eye(2, -34, 4.5); eye(24, -34, 4.5); shape(x, null, DK, 3, c => { for (let i = 0; i < 4; i++) { c.moveTo(4 + i * 8, -22); c.lineTo(4 + i * 8, -10); } }); shape(x, P[0], DK, 3, c => { c.moveTo(4, -62); c.quadraticCurveTo(-6, -92, -38, -78); c.quadraticCurveTo(-22, -74, -22, -56); c.closePath(); }); }
+    if (k === 'horn') { [-1, 1].forEach(s => shape(x, '#fff3d6', DK, 3.5, c => { c.moveTo(s * 24, -46); c.quadraticCurveTo(s * 52, -46, s * 50, -80); c.quadraticCurveTo(s * 36, -62, s * 15, -58); c.closePath(); })); shape(x, P[0], DK, 4, c => { c.moveTo(-30, -50); c.quadraticCurveTo(0, -64, 32, -50); c.lineTo(28, -6); c.lineTo(-22, -6); c.closePath(); }); shape(x, '#141a30', null, 0, poly([[-12, -42], [6, -34], [6, -26], [-14, -31]])); shape(x, '#141a30', null, 0, poly([[30, -42], [12, -34], [12, -26], [30, -31]])); eye(-4, -33, 4.5); eye(21, -33, 4.5); shape(x, null, '#ffd54f', 3.5, c => c.arc(9, -13, 7, 0.1, Math.PI - 0.1)); }
+    if (k === 'brain') { shape(x, 'rgba(170,240,255,.55)', DK, 3.5, c => { c.moveTo(-32, -28); c.bezierCurveTo(-40, -82, 42, -82, 34, -28); c.closePath(); }); shape(x, '#ff9ec4', '#a83c6c', 2.5, c => { c.moveTo(-20, -32); c.bezierCurveTo(-32, -48, -14, -62, -4, -56); c.bezierCurveTo(6, -66, 28, -56, 24, -44); c.quadraticCurveTo(28, -34, 20, -32); c.closePath(); }); shape(x, null, '#a83c6c', 2, c => { c.moveTo(0, -56); c.quadraticCurveTo(6, -46, 0, -34); c.moveTo(-14, -48); c.quadraticCurveTo(-6, -46, -8, -38); c.moveTo(12, -50); c.quadraticCurveTo(10, -42, 18, -40); }); shape(x, P[0], DK, 4, boxPath(-34, -30, 70, 25, 10)); eye(4, -18, 5.5); eye(22, -18, 5.5); shape(x, 'rgba(255,255,255,.8)', null, 0, oval(-15, -58, 5, 9, 0.5)); }
+    if (k === 'falcon') { shape(x, P[1], DK, 3, poly([[-14, -52], [-58, -72], [-36, -50], [-60, -46], [-30, -32]])); shape(x, P[0], DK, 4, c => { c.moveTo(-30, -6); c.quadraticCurveTo(-38, -58, 4, -60); c.quadraticCurveTo(32, -58, 34, -34); c.lineTo(26, -6); c.closePath(); }); shape(x, '#ffc21a', DK, 3.5, c => { c.moveTo(26, -42); c.quadraticCurveTo(58, -38, 52, -10); c.quadraticCurveTo(42, -24, 26, -20); c.closePath(); }); shape(x, '#fff', DK, 2, oval(9, -36, 12, 10)); eye(12, -35, 5.5); shape(x, null, DK, 5, c => { c.moveTo(-6, -50); c.lineTo(24, -42); }); }
+  }
+  // q: -1 wound up … 0 resting … 1 stretched out
+  function botArm(x, k, P, q, o) {
+    const sh = [14, -120], T = o.t || 0, up = Math.max(0, -q), out = Math.max(0, q);
+    if (k === 'blade' || k === 'hammer') {
+      const a = q < 0 ? lerp(-0.5, -2.2, up) : lerp(-0.5, k === 'hammer' ? 1.15 : 0.55, out), h = [sh[0] + Math.cos(a) * (36 + 14 * out), sh[1] + 12 + Math.sin(a) * (34 + 10 * out)];
+      seg(x, IRON, 12, [sh, knee(sh, h, 27, 1), h]); x.save(); x.translate(h[0], h[1]); x.rotate(a + (k === 'hammer' ? 0.35 : 0.1));
+      if (k === 'blade') { shape(x, '#ff9b3d', null, 0, c => { c.moveTo(8, -15 - 3 * Math.sin(T * 20)); c.quadraticCurveTo(62, -28, 104, 4); c.quadraticCurveTo(60, 14, 8, 14); }); shape(x, '#f3f7ff', DK, 3.5, c => { c.moveTo(8, -9); c.quadraticCurveTo(60, -18, 95, 6); c.quadraticCurveTo(56, 4, 8, 9); c.closePath(); }); shape(x, '#c9952c', DK, 3, boxPath(3, -17, 9, 34, 4)); shape(x, '#7a4a1e', DK, 3, boxPath(-17, -6, 20, 12, 4)); }
+      else { shape(x, '#8a5a2b', DK, 3, boxPath(-18, -5, 86, 10, 4)); shape(x, IRON, DK, 4, boxPath(50, -33, 36, 66, 8)); shape(x, P[0], DK, 3, boxPath(50, -10, 36, 20, 2)); }
+      x.restore(); shape(x, P[0], DK, 3, oval(h[0], h[1], 11, 11));
+    } else {
+      const reach = k === 'claw' ? 145 : k === 'fist' ? 48 : k === 'drill' ? 34 : -9, h = [sh[0] + 32 - 24 * up + reach * out, sh[1] + 22 - 6 * out - 4 * up];
+      if (k === 'claw' && out > 0.05) shape(x, null, DK, 7, c => { c.moveTo(sh[0], sh[1]); c.lineTo(h[0], h[1]); });
+      if (k === 'claw' && out > 0.05) shape(x, null, '#ffd54f', 3, c => { c.moveTo(sh[0], sh[1]); c.lineTo(h[0], h[1]); }); else seg(x, IRON, 13, [sh, [(sh[0] + h[0]) / 2 - 2, (sh[1] + h[1]) / 2 + 10 * (1 - out)], h]);
+      x.save(); x.translate(h[0], h[1]);
+      if (k === 'fist') { shape(x, P[0], DK, 4, boxPath(-8, -21, 40, 42, 13)); shape(x, null, DK, 3, c => { [-9, 1, 11].forEach(y => { c.moveTo(16, y); c.lineTo(31, y); }); }); shape(x, 'rgba(255,255,255,.4)', null, 0, boxPath(-2, -17, 20, 6, 3)); }
+      if (k === 'cannon') { shape(x, '#5cd4ff', DK, 4, boxPath(-14, -19, 66, 38, 11)); shape(x, '#dff8ff', DK, 3, boxPath(42, -23, 15, 46, 5)); shape(x, '#0b3350', null, 0, oval(56, 0, 4, 14)); shape(x, '#fff', null, 0, oval(12, -8, 12, 4)); }
+      if (k === 'drill') { shape(x, '#ffe23d', DK, 4, boxPath(-10, -20, 24, 40, 7)); const s = (T * (Math.abs(q) > 0.05 ? 60 : 5)) % 12; shape(x, IRON, DK, 3.5, poly([[14, -19], [66, 0], [14, 19]])); shape(x, null, '#4b566e', 3, c => { for (let i = 0; i < 4; i++) { const a = 16 + i * 12 + s; if (a < 60) { const r = 18 * (1 - (a - 14) / 52); c.moveTo(a, -r); c.lineTo(a + 5, r); } } }); }
+      if (k === 'claw') { const g2 = out > 0.6 ? 0.15 : 0.6; [-1, 1].forEach(s => { x.save(); x.rotate(s * g2); shape(x, P[0], DK, 3.5, c => { c.moveTo(-4, 0); c.quadraticCurveTo(12, s * 30, 42, s * 8); c.quadraticCurveTo(20, s * 12, 9, 0); c.closePath(); }); x.restore(); }); shape(x, IRON, DK, 3, oval(0, 0, 11, 11)); }
+      x.restore();
+    }
+    shape(x, P[1], DK, 3.5, oval(sh[0], sh[1], 14, 14));
+  }
+  function drawBot(x, b, o) {
+    o = o || {}; const P = PAINTS[b.col] || PAINTS[0], bob = o.ko ? 0 : Math.sin((o.t || 0) * 4) * 1.6 + (b.leg === 'jet' ? Math.sin((o.t || 0) * 3) * 4 - 6 : 0), q = o.q || 0;
+    x.save(); if (o.ko) { x.rotate(-1.45 * o.ko); x.translate(0, 34 * o.ko); }
+    botLegs(x, b.leg, P, o);
+    x.translate(0, bob); x.translate(0, -62); x.rotate((o.lean || 0) + q * 0.13 - (o.block ? 0.1 : 0)); x.translate(0, 62);
+    { const h = o.block ? [40, -100] : [-34 + 8 * Math.sin((o.walk || 0)) * (o.move || 0), -84]; seg(x, IRON2, 11, [[-14, -120], [o.block ? 8 : -36, -100], h]); shape(x, P[1], DK, 3, oval(h[0], h[1], 11, 11)); }
+    botBody(x, b.body, P, o);
+    x.save(); x.translate(2, -140); x.rotate(-(o.lean || 0) * 0.5 + (o.hurt ? -0.25 : 0)); botHead(x, b.head, P, o); x.restore();
+    botArm(x, b.arm, P, q, o);
+    if (o.block) { x.globalAlpha = 0.45 + 0.3 * (o.gd === undefined ? 1 : o.gd); shape(x, o.gd < 0.35 ? '#ff6a6a' : '#6fe3ff', '#ffffff', 4, c => { c.moveTo(58, -172); c.quadraticCurveTo(100, -100, 58, -22); c.quadraticCurveTo(74, -100, 58, -172); }); x.globalAlpha = 1; }
+    x.restore();
+  }
+  const partPics = {};
+  function partPic(slot, k, col) {
+    const key = slot + k + (slot === 'pow' ? '' : col); if (partPics[key]) return partPics[key];
+    const c = document.createElement('canvas'); c.width = c.height = 150; const x = c.getContext('2d'), P = PAINTS[col], o = { t: 0.3 };
+    if (slot === 'pow') { x.font = '92px ' + EMOJI_FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(PARTS.pow[k].e, 75, 82); }
+    else if (slot === 'head') { x.translate(k === 'falcon' ? 78 : 72, 128); x.scale(1.4, 1.4); botHead(x, k, P, o); }
+    else if (slot === 'body') { x.translate(75, 192); x.scale(1.15, 1.15); botBody(x, k, P, o); }
+    else if (slot === 'leg') { x.translate(75, 128); x.scale(1.25, 1.25); botLegs(x, k, P, o); }
+    else { const z = { fist: 1.7, claw: 1.5, cannon: 1.32, drill: 1.25 }[k] || 1.04, up = k === 'blade' ? 138 : k === 'hammer' ? 134 : 104; x.translate(k === 'fist' ? 8 : 5, 75 + up * z); x.scale(z, z); botArm(x, k, P, 0, o); }
+    return (partPics[key] = c.toDataURL());
+  }
+
+  /* Nizar, from the waist up, with his remote control */
+  const NCOL = { inventor: ['#334155', '#0f172a'], oman: ['#d3122a', '#8c0a1b'], dishdasha: ['#ffffff', '#a9b4c2'], king: ['#7c3aed', '#4c1d95'] };
+  function drawNizar(x, k, o) {
+    o = o || {}; const C = NCOL[k] || NCOL.inventor, P = FRIENDS.nizar, j = Math.sin((o.t || 0) * 11) * 1.5;
+    shape(x, C[0], C[1], 3, c => { c.moveTo(-34, 4); c.quadraticCurveTo(-38, -60, -30, -80); c.quadraticCurveTo(-14, -91, 0, -91); c.quadraticCurveTo(14, -91, 30, -80); c.quadraticCurveTo(38, -60, 34, 4); c.closePath(); });
+    if (k === 'inventor') { shape(x, '#22d3ee', '#0e7490', 2, c => { for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, r = i % 2 ? 10 : 14; c.lineTo(Math.cos(a) * r - 0, -62 + Math.sin(a) * r); } c.closePath(); }); shape(x, C[0], null, 0, oval(0, -62, 5, 5)); }
+    if (k === 'oman') { x.fillStyle = '#fff'; x.fillRect(-34, -62, 68, 7); x.fillStyle = '#0b8a3e'; x.fillRect(-34, -55, 68, 7); }
+    if (k === 'king') shape(x, '#fbbf24', '#b45309', 2, c => c.rect(-7, -88, 14, 92));
+    drawHead(x, 'nizar', k, { happy: o.happy === undefined ? 1 : o.happy, look: o.look || 0 });
+    [-1, 1].forEach(s => { const h = o.cheer ? [s * 46, -128 + j] : [s * 17, -26 + (s > 0 ? j : -j)]; [[C[1], 19], [C[0], 15]].forEach(([c0, w]) => shape(x, null, c0, w, c => { c.moveTo(s * 25, -72); c.quadraticCurveTo(s * 50, o.cheer ? -80 : -44, h[0], h[1]); })); });
+    if (!o.cheer) { shape(x, '#1f2937', '#0b0f19', 3, boxPath(-23, -40, 46, 25, 8)); shape(x, '#ff5252', null, 0, oval(11, -28, 4.5, 4.5)); shape(x, '#7df3ff', null, 0, oval(-11, -28, 5.5, 5.5)); shape(x, null, '#9ca3af', 2.5, c => { c.moveTo(0, -40); c.lineTo(5, -58); }); }
+    [-1, 1].forEach(s => shape(x, P.skin, P.dark, 2, o.cheer ? oval(s * 46, -128 + j, 9, 9) : oval(s * 21, -25 + (s > 0 ? j : -j), 9, 9)));
+  }
+  const nizarPic = charPic('z', 280, (x, k) => { x.save(); x.translate(178, 385); x.scale(1.22, 1.22); drawBot(x, Object.assign({}, BUILD0, { head: 'falcon', arm: 'fist', body: 'elec', col: k === 'oman' ? 0 : k === 'king' ? 4 : k === 'dishdasha' ? 6 : 1 }), { t: 0.3 }); x.restore(); x.translate(86, 392); x.scale(1.42, 1.42); drawNizar(x, k); });
+  FACES.robot = face('z', (x, k) => { shape(x, (NCOL[k] || NCOL.inventor)[0], 'rgba(0,0,0,.35)', 2.5, c => { c.moveTo(-60, -40); c.quadraticCurveTo(-50, -84, -14, -90); c.lineTo(14, -90); c.quadraticCurveTo(50, -84, 60, -40); }); drawHead(x, 'nizar', k, { happy: 1 }); });
+
+  /* ── the three arenas, painted once ── */
+  function robotBack(g, i) {
+    const key = i + '|' + g.W + '|' + g.H + '|' + DPR; if (g._rb && g._rb.key === key) return g._rb.c;
+    const { W, H } = g, k = g.k, gy = g.gy, c = document.createElement('canvas'); c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+    const x = c.getContext('2d'); x.scale(DPR, DPR);
+    const grad = (a, b, y0, y1) => { const q = x.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; };
+    const top = gy - 330 * k, wall = gy - 78 * k;
+    x.fillStyle = [grad('#26304f', '#4a5a86', 0, gy), grad('#3f9fe0', '#ffe5b8', 0, gy), grad('#0a0a34', '#4b1f7a', 0, gy)][i]; x.fillRect(0, 0, W, H);
+    const pic = (n, px, py, s) => { const p = propPic(n); x.drawImage(p.c, px - p.w * s / 2, py - p.h * s + p.low * s, p.w * s, p.h * s); };
+    if (i === 0) {   // the workshop: girders, tools, windows on the sea
+      x.fillStyle = '#1b2340'; for (let a = 0; a < W + 60; a += 120 * k) { x.fillRect(a, 0, 10 * k, wall); } x.fillRect(0, top, W, 12 * k);
+      for (let a = 30 * k, n = 0; a < W; a += 240 * k, n++) { shape(x, '#8fd4f5', '#0f1630', 5 * k, boxPath(a, top + 50 * k, 150 * k, 96 * k, 8 * k)); x.save(); x.beginPath(); boxPath(a, top + 50 * k, 150 * k, 96 * k, 8 * k)(x); x.clip(); x.fillStyle = '#2c9fbb'; x.fillRect(a, top + 112 * k, 150 * k, 40 * k); pic(n % 2 ? 'dhow' : 'tower', a + 75 * k, top + 128 * k, 0.5 * k); x.restore(); }
+      x.fillStyle = '#ffe9a8'; for (let a = 60 * k; a < W; a += 200 * k) { x.globalAlpha = 0.18; x.beginPath(); x.moveTo(a, top + 16 * k); x.lineTo(a - 90 * k, gy); x.lineTo(a + 90 * k, gy); x.fill(); x.globalAlpha = 1; x.beginPath(); x.ellipse(a, top + 16 * k, 20 * k, 7 * k, 0, 0, TAU); x.fill(); }
+    } else if (i === 1) {
+      x.fillStyle = '#b98a62'; x.beginPath(); x.moveTo(0, wall); for (let a = 0, n = 0; a <= W + 90 * k; a += 90 * k, n++) x.lineTo(a, wall - (n % 2 ? 190 + 50 * hash(n) : 90) * k); x.lineTo(W, wall); x.fill();
+      pic('tower', W * 0.5, wall + 8 * k, 2.1 * k); pic('date', W * 0.13, wall + 8 * k, 1.5 * k); pic('date', W * 0.87, wall + 8 * k, 1.6 * k); pic('h1', W * 0.3, wall + 8 * k, 1.05 * k); pic('h2', W * 0.71, wall + 8 * k, 1.05 * k);
+    } else {
+      x.fillStyle = '#fff'; for (let n = 0; n < 90; n++) { x.globalAlpha = 0.3 + 0.7 * hash(n); circle(x, hash(n + 3) * W, hash(n + 44) * wall, 0.6 + hash(n + 8) * 1.3); } x.globalAlpha = 1;
+      for (let a = -1; a < W / (150 * k); a++) { x.fillStyle = ['rgba(255,80,200,.16)', 'rgba(80,220,255,.16)'][a & 1]; x.beginPath(); x.moveTo(a * 150 * k + 60 * k, gy); x.lineTo(a * 150 * k + 190 * k, 0); x.lineTo(a * 150 * k + 270 * k, 0); x.fill(); }
+      shape(x, '#fff1b8', null, 0, oval(W * 0.8, top + 40 * k, 34 * k, 34 * k)); shape(x, '#2a1259', null, 0, oval(W * 0.8 + 13 * k, top + 34 * k, 28 * k, 28 * k));
+    }
+    // the crowd: the friends come to watch
+    const row = (y, s, off) => { const n = Math.ceil(W / (74 * s * k)) + 1; for (let a = 0; a < n; a++) { const id = Math.floor(hash(a * 7 + off * 31 + i) * 6), px = (a + (off % 2) * 0.5) * 74 * s * k, col = ['#e11d48', '#0ea5a4', '#7c3aed', '#f59e0b', '#16a34a', '#2563eb'][Math.floor(hash(a + off * 9) * 6)]; x.save(); x.translate(px, y); x.scale(s * k * 0.8, s * k * 0.8); shape(x, col, 'rgba(0,0,0,.4)', 2.5, c2 => { c2.moveTo(-42, 0); c2.quadraticCurveTo(-42, -86, 0, -90); c2.quadraticCurveTo(42, -86, 42, 0); }); if (id < 3) drawHead(x, ['khalid', 'numair', 'adam'][id], ['', 'dishdasha', 'x'][a % 3], { happy: 1, look: a % 2 ? 1 : -1 }); else drawGirl(x, ['maram', 'sheikha', 'mayya'][id - 3]); x.restore(); } };
+    row(wall + 4 * k, 0.72, 1); x.fillStyle = 'rgba(8,10,34,.38)'; x.fillRect(0, wall - 110 * k, W, 114 * k); row(wall + 44 * k, 0.95, 2);
+    // barrier with an Omani pattern, then the floor
+    x.fillStyle = ['#c8102e', '#8a5a2b', '#3b1580'][i]; x.fillRect(0, wall + 34 * k, W, 46 * k); x.fillStyle = '#f0c24b'; x.fillRect(0, wall + 34 * k, W, 4 * k); x.fillRect(0, wall + 74 * k, W, 4 * k);
+    for (let a = 0, n = 0; a < W + 30 * k; a += 30 * k, n++) shape(x, n % 2 ? '#fff' : '#12a866', null, 0, poly([[a, wall + 45 * k], [a + 11 * k, wall + 56 * k], [a, wall + 67 * k], [a - 11 * k, wall + 56 * k]]));
+    x.fillStyle = [grad('#596480', '#2b3350', gy, H), grad('#d8b27c', '#8f6a3c', gy, H), grad('#4a2a8f', '#150b3c', gy, H)][i]; x.fillRect(0, gy, W, H - gy);
+    x.strokeStyle = ['rgba(255,255,255,.13)', 'rgba(90,55,20,.25)', 'rgba(120,230,255,.35)'][i]; x.lineWidth = 2; x.beginPath(); for (let a = -12; a <= 12; a++) { x.moveTo(W / 2 + a * 70 * k, gy); x.lineTo(W / 2 + a * 240 * k, H); } for (let y = 26 * k, s = 26 * k; gy + y < H; s *= 1.35, y += s) { x.moveTo(0, gy + y); x.lineTo(W, gy + y); } x.stroke();
+    x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(0, gy, W, 5 * k);
+    g._rb = { key, c }; return c;
+  }
+
+  const robot = {
+    id: 'robot', title: 'Nizar Robotic', ar: 'روبوتات نزار', icon: '🤖', scoreIcon: '⚙️', accent: '#22d3ee', song: 'robot', hint: '', pad: true,
+    stars: [800, 3000, 7000], levels: 15, bossIcon: '👹',
+    modes: [{ k: 'nor', e: '🥉', ar: 'مقاتل' }, { k: 'pro', e: '🥈', ar: 'محترف' }, { k: 'leg', e: '🥇', ar: 'أسطورة' }],
+    art: nizarPic,
+    skins: [{ e: '🛠️', k: 'inventor', need: 0, n: 'المخترع' }, { e: '⚽', k: 'oman', need: 800, n: 'المنتخب' }, { e: '🕌', k: 'dishdasha', need: 2500, n: 'الدشداشة' }, { e: '👑', k: 'king', need: 6000, n: 'الملك' }],
+    howto: [['🔧', 'ركّب روبوتك: كل قطعة تاخذ خلايا طاقة 🔋 — فاختار بذكاء'], ['🔥', 'نار تغلب جليد، جليد يغلب كهرباء، كهرباء تغلب نار'], ['🛡️', 'اضغط الدرع لحظة الضربة بالضبط — المنافس يدوخ!'], ['⚙️', 'اجمع تروس من كل نزال واشترِ قطع أقوى'], ['⌨️', 'كمبيوتر: الأسهم للحركة، X ضربة، C درع، V القوة']],
+    PARTS, ELEM,
+
+    init(g) {
+      const m = Store.get('mode_robot', 'nor'), M = RMODE[m] || RMODE.nor;
+      g.mode = m; g.M = M; g.maxLives = 3; g.keys = {}; g.fx = []; g.state = 'play'; g.tab = 'arm'; g.sel = null;
+      g.b = Object.assign({}, BUILD0, Store.get('robot_build', null) || {});
+      ['head', 'body', 'arm', 'leg', 'pow'].forEach(s => { if (!PARTS[s][g.b[s]] || !this.owns(s, g.b[s])) g.b[s] = BUILD0[s]; });
+      if (!PAINTS[g.b.col]) g.b.col = 1;
+      if (botCells(g.b) > this.cap()) Object.assign(g.b, BUILD0, { col: g.b.col, name: g.b.name });
+      g.level = g.L = clamp(Store.get('lv_robot_' + m, 1) | 0, 1, 15);
+      this.resize(g); this.lab(g);
+    },
+    resize(g) {
+      const tall = g.H > g.W; g._rb = null; g.gy = Math.round(tall ? Math.min(g.H * 0.665, g.H - 222) : g.H * (g.H < 480 ? 0.74 : 0.83));
+      g.k = Math.min(g.W / 620, g.H * (tall ? 0.6 : 0.62) / 330); g.A = Math.min(440, g.W / 2 / g.k - 46);
+      if (g.f) g.f.forEach(f => { f.x = clamp(f.x, -g.A, g.A); });
+    },
+    X(g, x) { return g.W / 2 + x * g.k; },
+    Y(g, y) { return g.gy + 16 * g.k - y * g.k; },
+
+    /* ── the workshop ── */
+    owns(s, k) { return s === 'col' || PARTS[s][k].p === 0 || (Store.get('robot_own', []) || []).includes(s + ':' + k); },
+    cap() { return Math.min(15, 8 + Math.floor((Store.get('robot_top', 0) | 0) / 2)); },
+    foeOf(L) { return RIVBOTS[(L - 1) % 15]; },
+    lab(g) {
+      g.phase = 'lab'; g.f = null; g.fx.length = 0; g.keys = {}; g.powers = {}; g.sel = null; g.xp = (g.L - 1) % 5 / 5;
+      els.duel.hidden = true; els.pad.hidden = true; els.lab.hidden = false; this.drawLab(g); els.lab.scrollTop = 0;
+      if (!els.lab._on) { els.lab._on = 1; els.lab.addEventListener('click', e => { const b = e.target.closest('[data-lab]'); if (b && game === robot && g0().phase === 'lab' && g0().state === 'play') this.tap(g0(), b.dataset.lab, b.dataset.v); }); }
+    },
+    tap(g, a, v) {
+      if (a === 'tab') { g.tab = v; g.sel = null; Sound.sfx.click(); }
+      else if (a === 'name') { g.b.name = RNAMES[(RNAMES.indexOf(g.b.name) + 1) % RNAMES.length]; Sound.sfx.click(); }
+      else if (a === 'col') { g.b.col = +v; Sound.sfx.catch(+v); }
+      else if (a === 'fight') { if (botCells(g.b) <= this.cap()) { Store.set('robot_build', g.b); this.begin(g); } return; }
+      else if (a === 'part') {
+        const s = g.tab, p = PARTS[s][v];
+        if (!this.owns(s, v)) {
+          const have = Store.get('robot_gears', 0) | 0, nc = botCells(Object.assign({}, g.b, { [s]: v }));
+          if (have < p.p) { g.say = 'تحتاج ' + (p.p - have) + ' ⚙️ زيادة — فوز بالنزالات!'; Sound.sfx.locked(); }
+          else if (g.sel !== v) { g.sel = v; g.say = 'اضغط مرة ثانية عشان تشتري «' + p.n + '» بـ ' + p.p + ' ⚙️' + (nc > this.cap() ? ' — انتبه: يحتاج ' + nc + ' 🔋 وعندك ' + this.cap() : ''); Sound.sfx.click(); }
+          else { Store.set('robot_gears', have - p.p); Store.set('robot_own', (Store.get('robot_own', []) || []).concat(s + ':' + v)); g.sel = null; g.say = '🎉 صارت لك «' + p.n + '»!'; Sound.sfx.record(); }
+          this.drawLab(g); return;
+        }
+        const t = Object.assign({}, g.b, { [s]: v });
+        if (botCells(t) > this.cap() && botCells(t) > botCells(g.b)) { g.say = '🔋 الخلايا ما تكفي! خفّف قطعة ثانية أول.'; Sound.sfx.locked(); }
+        else { g.b = t; g.say = ''; Sound.sfx.power(); g.pop = 0.35; }
+      }
+      Store.set('robot_build', g.b); this.drawLab(g);
+    },
+    drawLab(g) {
+      const b = g.b, F = this.foeOf(g.L), st = botStats(b), cap = this.cap(), used = botCells(b), W = PARTS.arm[b.arm], foeEl = PARTS.body[F.body].el, foeW = PARTS.arm[F.arm].el, myEl = st.el, boss = g.L % 5 === 0;
+      const el = e => (e ? ELEM[e][0] : '⚪'), m1 = elMul(W.el, foeEl), m2 = elMul(foeW, myEl);
+      const tip = (m, a, z, n) => (m > 1 ? a : m < 1 ? z : n);
+      const bar = (n, v, c) => `<div class="lab-bar"><span>${n}</span><i><b style="width:${Math.round(clamp(v, 0.06, 1) * 100)}%;background:${c}"></b></i></div>`;
+      const dps = W.dmg * (W.ticks || 1) * st.dmg * (1 + st.crit * 0.6) / (W.w + W.a + W.r);
+      const s = g.tab, cards = s === 'col'
+        ? PAINTS.map((p, i) => `<button type="button" class="lab-col${b.col === i ? ' on' : ''}" data-lab="col" data-v="${i}" style="background:linear-gradient(145deg,${p[0]},${p[1]})" aria-label="لون ${i + 1}"></button>`).join('')
+        : Object.keys(PARTS[s]).map(k => { const p = PARTS[s][k], own = this.owns(s, k); return `<button type="button" class="lab-part${b[s] === k ? ' on' : ''}${own ? '' : ' lock'}${g.sel === k ? ' ask' : ''}" data-lab="part" data-v="${k}"><img src="${partPic(s, k, b.col)}" alt=""><b>${p.n}${p.el ? ' ' + ELEM[p.el][0] : ''}</b><small>${p.d}</small><span>${own ? '🔋'.repeat(p.c) : '🔒 ' + p.p + ' ⚙️'}</span></button>`; }).join('');
+      els.lab.innerHTML = `
+        <div class="lab-a">
+          <div class="lab-foe${boss ? ' boss' : ''}"><canvas width="150" height="150" data-c="foe"></canvas><div><small>${boss ? '👹 الزعيم' : 'النزال ' + g.L} — ${RARENA[Math.floor((g.L - 1) / 5) % 3]}</small><b>${F.name}</b><span>درعه ${el(foeEl)} · سلاحه ${el(foeW)} · قوته ${PARTS.pow[F.pow].e}</span></div></div>
+          <div class="lab-me"><canvas width="360" height="360" data-c="me"></canvas><div class="lab-st"><button type="button" class="lab-name" data-lab="name" aria-label="غيّر الاسم">${b.name} 🎲</button>
+            ${bar('❤️ الصحة', st.hp * (1 + st.df) / 170, '#ff5d73')}${bar('💥 الضرر', dps / 38, '#ffb02e')}${bar('👟 السرعة', st.spd / 310, '#38d6ff')}${bar('🛡️ الدرع', st.gd / 100, '#7be08a')}
+            <p class="${m1 > 1 ? 'good' : m1 < 1 ? 'bad' : ''}">${tip(m1, '✅ سلاحك قوي عليه', '⚠️ سلاحك ضعيف عليه', '➖ سلاحك عادي عليه')}</p><p class="${m2 < 1 ? 'good' : m2 > 1 ? 'bad' : ''}">${tip(m2, '⚠️ سلاحه خطر عليك', '✅ درعك يتحمّل سلاحه', '➖ درعك عادي')}</p></div></div>
+        </div>
+        <div class="lab-b">
+          <div class="lab-tabs" role="tablist">${SLOTS.map(([k, e, n]) => `<button type="button" role="tab" aria-selected="${k === s}" data-lab="tab" data-v="${k}">${e}<small>${n}</small></button>`).join('')}</div>
+          <div class="lab-grid${s === 'col' ? ' cols' : ''}">${cards}</div>
+          <div class="lab-say" aria-live="polite">${g.say || (s === 'col' ? 'اختار لون روبوتك' : 'اختار القطعة اللي تناسب المنافس')}</div>
+          <div class="lab-foot"><div class="lab-cells${used >= cap ? ' full' : ''}"><small>الخلايا ${used}/${cap}</small><i>${Array.from({ length: cap }, (_, i) => `<u class="${i < used ? 'on' : ''}"></u>`).join('')}</i><small>⚙️ ${Store.get('robot_gears', 0) | 0}</small></div><button type="button" class="lab-go" data-lab="fight">⚔️ للحلبة!</button></div>
+        </div>`;
+      const c = els.lab.querySelector('[data-c="foe"]').getContext('2d'); c.translate(75, 142); c.scale(-0.66, 0.66); drawBot(c, F, { t: 1 });
+    },
+
+    /* ── the fight ── */
+    fighter(g, b, x, face, foe) {
+      const st = botStats(b), L = g.L, M = g.M, boss = foe && L % 5 === 0;
+      st.hp *= 1.5; if (foe) { st.hp *= M.hp * (1 + 0.02 * (L - 1)) * (boss ? 1.25 : 1); st.dmg *= M.dmg * (1 + 0.012 * (L - 1)) * (boss ? 0.92 : 1); if (boss) st.hold *= 0.55; }
+      return { b, st, x, y: 0, vx: 0, vy: 0, face, foe, boss, size: boss ? 1.22 : 1, hp: st.hp, en: st.en, gd: st.gd, sp: 0, at: null, stun: 0, frz: 0, slow: 0, burn: 0, bk: 0, shield: 0, inv: 0, combo: 0, ct: 0, hits: 0, walk: 0, jumps: 0, q: 0, hurtT: 0, buf: 0, block: false, blockT: -9, ko: 0, m: { cd: 1, str: 0, seen: 0, sd: 1, drift: 0 } };
+    },
+    begin(g) {
+      els.lab.hidden = true; els.duel.hidden = false; els.pad.hidden = false; g.say = '';
+      const F = this.foeOf(g.L); g.fx.length = 0; g.f = [this.fighter(g, g.b, -g.A * 0.62, 1, false), this.fighter(g, F, g.A * 0.62, -1, true)];
+      g.phase = 'ready'; g.rt = 2.4; g.time = 80; g.perf = 0; g.slowmo = 0; g.drop = 11; g.uid = 1; g.happy = 1;
+      els.dN0.textContent = g.b.name; els.dN1.textContent = F.name; hudCache.d = {};
+      els.pad.querySelector('[data-pad="s"] span').textContent = PARTS.pow[g.b.pow].e;
+      const d = clamp((g.L - 1) / 21 + g.M.d, 0, 1.3), q = Math.min(1, d);
+      g.ai = { react: lerp(0.36, 0.13, q), block: lerp(0.22, 0.72, q), perf: lerp(0, 0.3, q), jump: lerp(0.08, 0.18, q), aggr: lerp(0.75, 1.5, d), tele: lerp(1.75, 1.05, q), str: lerp(1, 3.6, q), smart: q };
+      g.banner(g.L % 5 === 0 ? '👹 ' + F.name : F.name, 'arc-b-place'); if (g.L % 5 === 0) Sound.sfx.alarm(); else Sound.sfx.count();
+      if (!Store.get('robot_tut', 0)) { Store.set('robot_tut', 1); [[3, '👊 اضرب ثلاث مرات ورا بعض!'], [8, '🛡️ صدّ لحظة الضربة = يدوخ!'], [14, '⚡ راقب الطاقة — لا تضرب وايد']].forEach(([t, s]) => g.later(t, () => g.phase === 'fight' && g.banner(s, 'arc-b-small'))); }
+    },
+    press(g, k, d) { if (g.phase !== 'fight' && d) return; if (d && !g.keys[k] && g.f) { if (k === 'a') g.f[0].buf = 0.18; if (k === 'j') g.jb = 0.12; if (k === 's') g.sb = 0.2; } g.keys[k] = d; },
+    key(g, type, k) {
+      const m = { ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'j', ArrowDown: 'b', ' ': 'j', x: 'a', X: 'a', z: 'a', c: 'b', C: 'b', v: 's', V: 's', 'ء': 'a', 'ؤ': 'b', 'ر': 's' }[k];
+      if (g.phase === 'lab') { if (type === 'down' && k === 'Enter') { this.tap(g, 'fight'); return true; } return false; }
+      if (m) { this.press(g, m, type === 'down'); return true; } return false;
+    },
+
+    update(g, dt) {
+      if (g.pop > 0) g.pop -= dt;
+      if (g.phase === 'lab') return;
+      if (g.phase === 'ready') { g.rt -= dt; if (g.rt <= 0) { g.phase = 'fight'; g.banner('قاتل!', 'arc-b-go'); Sound.sfx.go(); } return; }
+      if (g.slowmo > 0) { g.slowmo -= dt; dt *= 0.3; }
+      const [a, b] = g.f, K = g.keys;
+      if (g.jb > 0) g.jb -= dt; if (g.sb > 0) g.sb -= dt;
+      const on = g.phase === 'fight';
+      const I = !on ? {} : g.auto ? this.think(g, a, b, g.auto, dt) : { l: K.l, r: K.r, b: K.b, j: g.jb > 0, glide: K.j, s: g.sb > 0 };
+      if (I.j) g.jb = 0; const E = on ? this.think(g, b, a, g.ai, dt) : {};
+      this.tick(g, a, b, I, dt); this.tick(g, b, a, E, dt);
+      const dx = b.x - a.x, need = 62 * (a.size + b.size) / 2;   // they cannot walk through each other
+      if (Math.abs(dx) < need && Math.abs(a.y - b.y) < 110 && !a.ko && !b.ko) { const p = (need - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1); a.x = clamp(a.x - p, -g.A, g.A); b.x = clamp(b.x + p, -g.A, g.A); }
+      this.effects(g, dt);
+      if (on) {
+        if ((g.drop -= dt) <= 0) { g.drop = rand(13, 18); g.fx.push({ k: 'box', x: rand(-0.6, 0.6) * g.A, y: 420, t: 0, e: pick(['🔧', '🔋', '🔧']) }); }
+        g.time -= dt; if (g.time <= 0) this.end(g, a.hp / a.st.hp > b.hp / b.st.hp ? b : a, true);
+      }
+      g.happy += ((a.hp / a.st.hp >= b.hp / b.st.hp ? 1 : 0) - g.happy) * Math.min(1, dt * 2);
+    },
+    tick(g, f, e, I, dt) {
+      const s = f.st, W = PARTS.arm[f.b.arm], slow = f.slow > 0 ? 0.6 : 1;
+      ['stun', 'frz', 'slow', 'shield', 'inv', 'hurtT', 'buf'].forEach(k => { if (f[k] > 0) f[k] -= dt; });
+      if (f.ct > 0 && (f.ct -= dt) <= 0) f.combo = 0;
+      if (f.burn > 0) { f.burn -= dt; if ((f.bk += dt) > 0.5) { f.bk = 0; this.lose(g, f, 1.6); g.burst(this.X(g, f.x), this.Y(g, f.y + 90), { n: 5, colors: ['#ff7a1a', '#ffe23d'], speed: 90 * g.k, vy: -90, size: 5 * g.k, life: 0.4 }); } }
+      if (f.ko) { f.ko = Math.min(1, f.ko + dt * 2.6); f.at = null; I = {}; }
+      const can = f.frz <= 0 && f.stun <= 0 && !f.ko;
+      if (I.a) f.buf = 0.12;
+      f.en = Math.min(s.en, f.en + (f.at || !can ? 0.35 : f.block ? 0.4 : 1) * s.reg * dt);
+      if (!f.block) f.gd = Math.min(s.gd, f.gd + 13 * dt);
+      let want = 0;
+      if (can) {
+        if (!f.at) {
+          f.face = e.x >= f.x ? 1 : -1;
+          const bl = !!I.b && f.gd > 0; if (bl && !f.block) f.blockT = g.t; f.block = bl;
+          if (!f.block) {
+            want = ((I.r ? 1 : 0) - (I.l ? 1 : 0)) * s.spd * slow;
+            if (I.j && (f.y <= 0 || f.jumps < 1 + s.air)) { f.vy = s.jmp * (f.y > 0 ? 0.85 : 1); f.jumps++; f.y = Math.max(f.y, 1); Sound.sfx[f.jumps > 1 ? 'jump2' : 'jump'](); }
+            if (I.s && f.sp >= 1) { this.power(g, f, e); g.sb = f.foe ? g.sb : 0; }
+            else if (f.buf > 0) { if (f.en >= W.e) { f.buf = 0; f.en -= W.e; f.at = { t: 0, id: ++g.uid, n: 0 }; } else if (!f.foe && f.buf > 0.1) { f.buf = 0; g.text(this.X(g, f.x), this.Y(g, 230), 'طاقتك خلصت!', '#ffcf5c', 17 * g.S); Sound.sfx.locked(); } }
+          }
+        }
+      } else { f.block = false; if (f.stun > 0 || f.frz > 0) f.at = null; }
+      if (f.at) {
+        const A = f.at, w = W.w * (f.foe ? g.ai.tele : 1) / slow, old = A.t; A.t += dt; if (f.b.arm === 'drill' || f.y > 0) want = f.face * 60;
+        if (A.t < w) f.q = -Math.min(1, A.t / w * 1.25);
+        else if (A.t < w + W.a) {
+          f.q = lerp(-1, 1, Math.min(1, (A.t - w) / Math.min(W.a, 0.07)));
+          if (old < w) { f.vx += f.face * (W.shot ? -60 : 190); Sound.sfx[W.shot ? 'shoot' : 'land'](); if (W.shot) g.fx.push({ k: 'ball', own: f, to: e, id: A.id, x: f.x + f.face * 74, y: f.y + 98 * f.size, vx: f.face * 540, t: 0 }); }
+          if (!W.shot && A.n < (W.ticks || 1) && A.t >= w + (W.ticks ? A.n * W.a / W.ticks : 0.02)) {
+            const d = (e.x - f.x) * f.face; if (d > -20 && d < W.reach * f.size + 14 && Math.abs(e.y - f.y) < 120) { A.n++; this.strike(g, f, e, W.dmg, { el: W.el, kb: W.kb, gb: W.gb, multi: !!W.ticks && A.n < W.ticks, melee: true, burn: W.el === 'fire' ? 1.6 : 0 }); if (!f.at) return; }
+          }
+        } else { f.q = 1 - (A.t - w - W.a) / W.r; if (A.t >= w + W.a + W.r * (A.n && f.buf > 0 ? 0.45 : 1)) { f.at = null; f.q = 0; } }
+      } else f.q *= Math.max(0, 1 - 16 * dt);
+      // moving
+      const acc = f.y > 0 ? 4 : 11; f.vx += (want - f.vx) * Math.min(1, (can ? acc : 4) * dt); f.x += f.vx * dt; if (Math.abs(f.x) > g.A) { f.x = clamp(f.x, -g.A, g.A); f.vx = 0; }
+      if (f.y > 0 || f.vy > 0) { f.vy -= (s.glide && I.glide && f.vy < 0 ? 520 : 1500) * dt; f.y += f.vy * dt; if (f.y <= 0) { f.y = 0; f.vy = 0; f.jumps = 0; Sound.sfx.land(); } }
+      f.mv = Math.min(1, Math.abs(f.vx) / 120); f.walk += f.vx * f.face * dt * 0.055;
+    },
+    lose(g, e, n) { if (e.ko || g.phase !== 'fight') return; e.hp = Math.max(0, e.hp - n); if (e.hp <= 0) this.end(g, e); },
+    strike(g, f, e, n, o) {
+      if (e.inv > 0 || e.ko || g.phase !== 'fight') return false;
+      const X = this.X(g, e.x), Y = this.Y(g, e.y + 105), k = g.k, from = o.x === undefined ? f.x : o.x, facing = (from - e.x) * e.face >= -10;
+      let kb = o.kb || 0;
+      if (e.block && facing) {
+        if (g.t - e.blockT < e.st.pf && !o.sup) {   // right on time
+          e.en = Math.min(e.st.en, e.en + 25); e.sp = Math.min(1, e.sp + 0.12); if (o.melee) { f.at = null; f.stun = 0.85; f.vx = -f.face * 160; }
+          g.burst(X + e.face * 50 * k, Y, { n: 1, ring: true, colors: ['#ffffff'], size: 95 * k, life: 0.3 }); g.burst(X + e.face * 50 * k, Y, { n: 16, colors: ['#7df3ff', '#ffffff', '#ffe23d'], speed: 330 * k, size: 5 * k, life: 0.4 });
+          g.text(X, Y - 130 * k, 'صدّة مثالية!', '#7df3ff', 24 * g.S); Sound.sfx.shield(); g.slowmo = Math.max(g.slowmo, 0.16);
+          if (!e.foe) { g.perf++; g.score += Math.round(15 * g.M.mul); } return true;
+        }
+        e.gd -= (o.gb || 10) * (o.sup ? 1.4 : 1); n *= o.sup ? 0.5 : 0.2; kb *= 0.4; Sound.sfx.hit();
+        g.burst(X + e.face * 50 * k, Y, { n: 6, colors: ['#9be8ff', '#ffffff'], speed: 200 * k, size: 4 * k, life: 0.3 });
+        if (e.gd <= 0) { e.gd = e.st.gd * 0.5; e.block = false; e.stun = 1.25; g.text(X, Y - 130 * k, 'انكسر الدرع!', '#ff8a80', 24 * g.S); Sound.sfx.explode(); g.shake(8 * g.S, 0.25); }
+        const d0 = n * elMul(o.el, e.st.el) * f.st.dmg * (1 - e.st.df); e.vx += Math.sign(e.x - from || f.face) * Math.abs(kb) * e.st.hold; this.lose(g, e, d0); return true;
+      }
+      const m = elMul(o.el, e.st.el), crit = !o.sup && Math.random() < f.st.crit; let third = false;
+      if (o.melee && !o.multi) { f.combo = f.ct > 0 ? f.combo + 1 : 1; f.ct = 0.95; third = f.combo % 3 === 0; }
+      n *= m * f.st.dmg * (crit ? 1.6 : 1) * (third ? 1.45 : 1) * (1 - e.st.df) * (e.shield > 0 ? 0.35 : 1);
+      if (e.shield > 0 && o.melee) this.lose(g, f, n * 0.4);
+      f.sp = Math.min(1, f.sp + (o.sup ? 0 : n / 105 * f.st.sup)); e.sp = Math.min(1, e.sp + n / 150 * e.st.sup);
+      e.hurtT = 0.16; if (o.burn && e.st.el !== 'fire') e.burn = Math.max(e.burn, o.burn); if (o.slow && e.st.el !== 'ice') e.slow = o.slow;
+      const heavy = third || Math.abs(kb) > 250 || o.sup;
+      if (!e.boss || heavy) { e.at = null; e.block = false; e.stun = Math.max(e.stun, third ? 0.38 : 0.2); }   // a boss keeps going through light hits
+      e.hits = g.t - (e.hitAt || -9) < 0.75 ? e.hits + (o.multi ? 0.34 : 1) : 1; e.hitAt = g.t; if (e.hits >= 5) { e.inv = 0.8; e.hits = 0; }   // nobody is trapped for ever
+      const dir = o.x === undefined ? f.face : Math.sign(e.x - o.x) || 1; e.vx = dir * kb * (third ? 2 : 1) * e.st.hold; if (third) { e.vy = 210 * e.st.hold; e.y = Math.max(e.y, 1); }
+      const col = o.el ? ELEM[o.el][1] : '#ffe082';
+      g.burst(X, Y, { n: heavy ? 18 : 9, colors: [col, '#ffffff', '#ffb74d'], speed: (heavy ? 380 : 230) * k, size: 6 * k, life: 0.4 }); g.burst(X, Y, { n: 1, emoji: '💥', size: (heavy ? 130 : 80) * k, speed: 0, life: 0.22, grow: true });
+      if (!o.multi || m !== 1) g.text(X + rand(-24, 24) * k, Y - rand(90, 120) * k, (crit ? 'حاسمة! ' : '') + Math.max(1, Math.round(n)), m > 1 ? '#7dff9b' : m < 1 ? '#b8bfcc' : crit ? '#ffd54f' : '#ffffff', (crit || heavy ? 29 : 21) * g.S);
+      if (third && !f.foe) g.text(X, Y - 160 * k, 'كومبو!', '#ffd54f', 25 * g.S);
+      if (heavy) { Sound.sfx.explode(); g.shake(9 * g.S, 0.22); if (!e.foe) buzz(50); } else Sound.sfx.hit();
+      if (!f.foe) g.score += Math.round(n * 0.5 * g.M.mul); this.lose(g, e, n); return true;
+    },
+    power(g, f, e) {
+      const p = PARTS.pow[f.b.pow]; f.sp = 0; f.at = null; g.slowmo = 0.3; g.flash(p.el ? ELEM[p.el][1] : '#ffffff', 0.35); Sound.sfx.power(); g.banner(p.e + ' ' + p.n + '!', f.foe ? 'arc-b-boss' : 'arc-b-small');
+      const o = { own: f, to: e, t: 0, id: ++g.uid, dir: f.face, n: 0 };
+      if (f.b.pow === 'wave') g.fx.push(Object.assign(o, { k: 'wave', x: f.x + f.face * 50, y: 0, vx: f.face * 430 }));
+      if (f.b.pow === 'ice') g.fx.push(Object.assign(o, { k: 'frost', x: f.x + f.face * 60, y: f.y + 95, vx: f.face * 600 }));
+      if (f.b.pow === 'heal') { f.hp = Math.min(f.st.hp, f.hp + f.st.hp * 0.17); f.shield = 5; f.burn = f.slow = 0; }
+      if (f.b.pow === 'bolt') g.fx.push(Object.assign(o, { k: 'bolt', x: e.x, y: 0 }));
+      if (f.b.pow === 'storm') g.fx.push(Object.assign(o, { k: 'storm', x: f.x + f.face * 60, y: 0, vx: f.face * 210 }));
+      if (f.b.pow === 'laser') { f.stun = 1.15; g.fx.push(Object.assign(o, { k: 'laser', x: f.x, y: f.y + 100 * f.size })); }
+    },
+    effects(g, dt) {
+      for (let i = g.fx.length - 1; i >= 0; i--) {
+        const o = g.fx[i], f = o.own, e = o.to; o.t += dt; let dead = false; if (o.vx) o.x += o.vx * dt;
+        const near = r => Math.abs(o.x - e.x) < r;
+        if (o.k === 'ball') { if (near(48 * e.size) && e.y < o.y + 20 && e.y + 175 * e.size > o.y) { this.strike(g, f, e, PARTS.arm.cannon.dmg, { el: 'ice', kb: 70, gb: 12, slow: 1.3, x: o.x - o.vx * 0.2 }); dead = true; } }
+        else if (o.k === 'wave') { if (!o.n && near(56) && e.y < 74) { o.n = 1; this.strike(g, f, e, 30, { el: 'fire', kb: 330, gb: 34, sup: true, burn: 3, x: o.x - o.vx * 0.2 }); } }
+        else if (o.k === 'frost') { if (near(56) && e.y < 120) { dead = true; const bl = e.block, hp = e.hp; if (this.strike(g, f, e, 13, { el: 'ice', kb: 40, gb: 26, sup: true, x: o.x - o.vx * 0.2 }) && !e.ko && hp !== e.hp) { if (bl) e.slow = 2; else { e.frz = e.boss ? 1.2 : 1.9; e.stun = 0; e.at = null; } } } }
+        else if (o.k === 'bolt') {
+          const at = o.t - o.n * 0.62; if (at < 0.36) o.x += clamp(e.x - o.x, -330 * dt, 330 * dt);
+          if (at >= 0.58) { o.n++; o.hit = 0.16; o.hx = o.x; Sound.sfx.explode(); g.shake(6 * g.S, 0.15); if (near(58)) this.strike(g, f, e, 13, { el: 'elec', kb: 60, gb: 15, sup: true }); if (o.n >= 4) o.end = o.t; }
+          if (o.hit > 0) o.hit -= dt; dead = !!o.end && o.t > o.end + 0.2;
+        } else if (o.k === 'storm') { const d = o.x - e.x; if (Math.abs(d) < 170 && !e.ko) e.vx += Math.sign(d) * 1500 * e.st.hold * dt; if (near(70) && e.y < 190 && o.t > o.n * 0.28) { o.n = Math.floor(o.t / 0.28) + 1; this.strike(g, f, e, 5.6, { kb: 0, gb: 9, sup: true, multi: true, x: o.x }); } dead = o.t > 2.7; }
+        else if (o.k === 'laser') { if (f.ko || f.frz > 0) dead = true; const dx = (e.x - f.x) * o.dir; if (o.t > 0.42 && dx > 0 && e.y < o.y + 6 && o.t > 0.42 + o.n * 0.11) { o.n++; this.strike(g, f, e, 5.2, { kb: 40, gb: 11, sup: true, multi: true }); } dead = dead || o.t > 1.15; }
+        else if (o.k === 'box') {
+          o.y = Math.max(0, o.y - (o.y > 0 ? 150 : 0) * dt);
+          for (const p of g.f) if (!p.ko && Math.abs(p.x - o.x) < 52 && p.y < o.y + 40 && p.y + 170 > o.y) { dead = true; if (o.e === '🔧') p.hp = Math.min(p.st.hp, p.hp + p.st.hp * 0.13); else { p.en = p.st.en; p.sp = Math.min(1, p.sp + 0.35); } g.text(this.X(g, p.x), this.Y(g, 220), o.e === '🔧' ? 'تصليح!' : 'طاقة!', '#7dff9b', 24 * g.S); Sound.sfx.power(); break; }
+          if (o.t > 11) dead = true;
+        }
+        if (dead || Math.abs(o.x) > g.A + 120) g.fx.splice(i, 1);
+      }
+    },
+    /* The brain of a robot. A: react (s), block, perf, jump (chances), aggr, str (hits in a row), smart */
+    think(g, f, e, A, dt) {
+      const I = {}, m = f.m, W = PARTS.arm[f.b.arm], V = PARTS.arm[e.b.arm], d = e.x - f.x, ad = Math.abs(d), dir = d > 0 ? 1 : -1;
+      const go = q => { if (q > 0) I.r = 1; else if (q < 0) I.l = 1; };
+      // is something coming?
+      let th = 0, eta = 0, low = false, hold = false;
+      if (e.at && !V.shot && ad < V.reach * e.size + 55) { const w = V.w * (e.foe ? g.ai.tele : 1); if (e.at.t < w + V.a) { th = e.at.id; eta = w - e.at.t; } }
+      for (const o of g.fx) if (o.to === f) { const dd = Math.abs(o.x - f.x); if (o.vx && (f.x - o.x) * o.vx > 0 && dd < 260) { th = o.id; eta = dd / Math.abs(o.vx); low = o.k === 'wave'; } if (o.k === 'laser') { th = o.id; eta = 0.42 - o.t; hold = true; } if (o.k === 'bolt') { m.run = o; } }
+      if (th && m.seen !== th) { m.seen = th; const q = Math.random(); m.df = low && q < 0.35 + 0.6 * A.smart ? 'j' : q < A.block ? 'b' : q < A.block + A.jump ? 'j' : ''; m.dl = A.react * rand(0.8, 1.25); if (m.df === 'b' && Math.random() < A.perf) m.dl = Math.max(m.dl, eta - 0.07); if (m.df === 'j') m.dl = Math.max(m.dl, eta - 0.2); m.hold = 0; }
+      if (m.df) { m.dl -= dt; if (m.dl <= 0) { if (m.df === 'j') { I.j = 1; m.df = ''; } else { I.b = 1; m.hold += dt; if ((!th && m.hold > 0.22) || m.hold > (hold ? 1 : 0.8)) { m.df = ''; if (Math.random() < 0.6 * A.aggr) { m.str = Math.max(m.str, 2); m.cd = 0; } } } } }
+      if (I.b) return I;
+      if (m.run && g.fx.includes(m.run) && A.smart > 0.25) { go(f.x > m.run.x ? 1 : -1); if (Math.abs(f.x) > g.A - 30) go(-Math.sign(f.x)); return I; } m.run = null;
+      m.cd -= dt; m.sd -= dt;
+      if (f.sp >= 1) { const p = f.b.pow, ok = p === 'heal' ? f.hp < f.st.hp * 0.75 : p === 'storm' ? ad < 260 : ad < 420 && e.y < 40; if (ok && m.sd <= 0) { I.s = 1; m.sd = rand(0.4, 1.6) / A.aggr; return I; } } else m.sd = Math.max(m.sd, rand(0.3, 1.5) / A.aggr);
+      const box = g.fx.find(o => o.k === 'box' && o.y < 120 && Math.abs(o.x - f.x) < Math.abs(o.x - e.x)); if (box && A.smart > 0.15 && !f.at && ad > 110) { go(box.x - f.x); return I; }
+      const reach = W.shot ? 360 : W.reach * f.size - 4, open = e.stun > 0.25 || e.frz > 0.25;
+      if (open && f.en > W.e) { m.cd = 0; m.str = Math.max(m.str, 3); }
+      if (m.cd <= 0 && m.str <= 0) { if (f.en > W.e * 1.6) m.str = 1 + Math.floor(Math.random() * A.str); else m.cd = 0.4; }
+      if (m.str > 0 && m.cd <= 0) {
+        if (ad < reach && e.inv <= 0) { if (!f.at || f.buf <= 0) { if (f.en >= W.e) { if (!f.at || (f.at.n && f.q < 0.8)) { I.a = 1; m.str--; if (m.str <= 0) m.cd = rand(0.45, 1.25) / A.aggr; } } else { m.str = 0; m.cd = 0.7; } } }
+        else { go(dir); if (f.y <= 0 && ad > reach + 70 && Math.random() < 0.35 * dt) I.j = 1; }
+        if (W.shot && ad < 120) go(-dir);
+      } else {   // step in and out while waiting
+        if ((m.dt -= dt) <= 0 || m.dt === undefined) { m.dt = rand(0.3, 0.8); const far = W.shot ? 270 : reach + 45; m.drift = ad < far - 25 ? -dir : ad > far + 60 ? dir : pick([-1, 0, 1]); if (Math.abs(f.x) > g.A - 40 && ad < 200) m.drift = Math.random() < 0.5 ? dir : 0; } go(m.drift);
+      }
+      return I;
+    },
+    end(g, loser, time) {
+      if (g.phase !== 'fight') return;
+      g.phase = 'done'; g.keys = {}; const win = loser.foe, L = g.L, a = g.f[0], S = g.S; g.slowmo = time ? 0 : 0.7; loser.ko = 0.01; loser.vx = -loser.face * 210; loser.vy = 260; loser.y = Math.max(1, loser.y);
+      const X = this.X(g, loser.x), Y = this.Y(g, loser.y + 90); Sound.sfx.explode(true); g.shake(16 * S, 0.5); g.burst(X, Y, { n: 50, colors: ['#ffb02e', '#ffe23d', '#aab4c6', '#ff5252'], speed: 460 * g.k, grav: 500 * g.k, size: 9 * g.k, life: 0.9, confetti: true }); g.burst(X, Y, { n: 8, emoji: '⚙️', size: 34 * g.k, speed: 330 * g.k, grav: 600 * g.k, life: 1 });
+      g.banner(time ? '⏱️ خلص الوقت!' : 'K.O!', 'arc-b-boss');
+      if (win) {
+        const r = a.hp / a.st.hp, st = r > 0.6 ? 3 : r > 0.25 ? 2 : 1, key = 'robot_st_' + g.mode, all = (Store.get(key, []) || []).slice(), first = !all[L - 1] && L <= 15, boss = L % 5 === 0;
+        if (L <= 15) { all[L - 1] = Math.max(all[L - 1] || 0, st); Store.set(key, all); Store.set('robot_top', Math.max(Store.get('robot_top', 0) | 0, L)); if (L < 15) Store.set('lv_robot_' + g.mode, L + 1); }
+        const gears = Math.round((38 + 7 * Math.min(L, 15)) * (boss ? 2 : 1) * g.M.g * (first ? 1 : 0.4)), pts = Math.round((100 + 25 * L + r * 100 + Math.max(0, g.time)) * g.M.mul);
+        Store.set('robot_gears', (Store.get('robot_gears', 0) | 0) + gears); g.score = Math.min(99999, g.score + pts);
+        g.later(1.1, () => { Sound.sfx.record(); g.banner(L === 15 ? '👑 بطل العالم!' : '⭐'.repeat(st), 'arc-b-lvl'); g.text(g.W / 2, g.H * 0.42, '+' + pts + '   ⚙️ +' + gears, '#ffe082', 27 * S); g.burst(g.W / 2, -10, { n: 80, spreadX: g.W / 2, colors: ['#c8102e', '#ffffff', '#009639', '#ffd54f'], speed: 160 * S, vy: 140 * S, grav: 260 * S, size: 9 * S, life: 2, confetti: true }); });
+        g.later(3.3, () => { g.say = '⚙️ ربحت ' + gears + ' ترس!' + (first && L % 2 === 0 && this.cap() < 15 ? ' 🔋 وخلية طاقة جديدة!' : ''); g.L++; g.level = g.L; if (boss) g.heal(); this.lab(g); });
+      } else {
+        Store.set('robot_gears', (Store.get('robot_gears', 0) | 0) + 12); g.score = Math.min(99999, g.score);
+        g.later(2, () => { if (g.hurt()) return; g.later(1, () => { g.say = '💪 خسرت جولة (+12 ⚙️) — غيّر القطع وحاول مرة ثانية'; this.lab(g); }); });
+      }
+    },
+    hud(g) {
+      if (!g.f) return; const D = hudCache.d, set = (k, v, fn) => { if (D[k] !== v) { D[k] = v; fn(v); } };
+      g.f.forEach((f, i) => { set('h' + i, Math.round(f.hp / f.st.hp * 200) / 2, v => { els['dH' + i].style.width = v + '%'; els['dH' + i].style.background = v < 27 ? '#ff4d5e' : v < 55 ? '#ffb02e' : '#4ade80'; }); set('e' + i, Math.round(f.en / f.st.en * 50) * 2, v => { els['dE' + i].style.width = v + '%'; }); set('s' + i, Math.round(f.sp * 50) * 2, v => { els['dS' + i].style.width = v + '%'; els['dS' + i].parentNode.classList.toggle('full', v >= 100); if (!i) { const b = els.pad.querySelector('[data-pad="s"]'); b.style.setProperty('--p', v / 100); b.classList.toggle('full', v >= 100); } }); });
+      set('t', Math.max(0, Math.ceil(g.time)), v => { els.dT.textContent = v; });
+    },
+
+    render(g, ctx) {
+      const { W, H, k } = g, arena = Math.floor((g.L - 1) / 5) % 3; ctx.drawImage(robotBack(g, arena), 0, 0, W, H);
+      if (g.phase === 'lab') {
+        const c = els.lab.querySelector('[data-c="me"]'); if (!c) return; const x = c.getContext('2d'), T = performance.now() / 1000; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 360, 360);
+        const z = 1.42 * (1 + 0.12 * Math.max(0, g.pop || 0) * Math.sin((g.pop || 0) * 30)); x.fillStyle = 'rgba(34,211,238,.25)'; x.beginPath(); x.ellipse(170, 326, 130, 22, 0, 0, TAU); x.fill(); x.strokeStyle = '#22d3ee'; x.lineWidth = 3; x.stroke(); x.translate(168, 326); x.scale(z, z); const cy = T % 4; drawBot(x, g.b, { t: T, q: cy < 0.35 ? -cy / 0.35 : cy < 0.45 ? lerp(-1, 1, (cy - 0.35) * 10) : cy < 0.9 ? 1 - (cy - 0.45) / 0.45 : 0 }); return;
+      }
+      const u = k * 0.92, nx = Math.max(52 * k, 40);
+      ctx.save(); ctx.translate(nx, g.gy - 2 * k); ctx.scale(u, u); drawNizar(ctx, g.skin, { t: g.t, happy: g.happy, look: 1, cheer: g.phase === 'done' && g.f[1].ko }); ctx.restore();
+      ctx.fillStyle = ['#c8102e', '#8a5a2b', '#3b1580'][arena]; ctx.fillRect(nx - 48 * k, g.gy - 20 * k, 96 * k, 21 * k); ctx.fillStyle = '#f0c24b'; ctx.fillRect(nx - 48 * k, g.gy - 23 * k, 96 * k, 4 * k);
+      g.fx.forEach(o => { if (o.k === 'bolt' || o.k === 'box') this.fxDraw(g, ctx, o); });
+      g.f.slice().sort((a, b) => (a.at ? 1 : 0) - (b.at ? 1 : 0)).forEach(f => {
+        const x = this.X(g, f.x), y = this.Y(g, f.y), z = k * f.size; ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, this.Y(g, 0), 52 * z * (1 - Math.min(0.5, f.y / 500)), 9 * z, 0, 0, TAU); ctx.fill();
+        ctx.save(); ctx.translate(x + (f.stun > 0 && f.hurtT > 0 ? rand(-4, 4) * k : 0), y); ctx.scale(z * f.face, z); if (f.inv > 0 && Math.floor(f.inv * 14) % 2) ctx.globalAlpha = 0.5;
+        drawBot(ctx, f.b, { t: g.t, walk: f.walk, move: f.mv, air: f.y > 3, q: f.q, block: f.block, gd: f.gd / f.st.gd, hurt: f.hurtT > 0, mad: !!f.at, ko: f.ko, lean: clamp(f.vx * f.face / 1500, -0.2, 0.2) }); ctx.globalAlpha = 1;
+        if (f.frz > 0) shape(ctx, 'rgba(150,230,255,.6)', '#ffffff', 4, poly([[-62, 0], [-70, -120], [-30, -205], [38, -210], [74, -118], [62, 0]]));
+        if (f.shield > 0) shape(ctx, 'rgba(110,227,255,.2)', 'rgba(200,250,255,.9)', 4, oval(0, -98, 96, 116));
+        ctx.restore();
+        if (f.foe && f.at && f.q < 0) { ctx.globalAlpha = Math.min(1, -f.q * 1.5); drawEmoji(ctx, '❗', x, y - 236 * z, 38 * k + 8, 0, 1, 1); ctx.globalAlpha = 1; }   // look out!
+        if (f.stun > 0.3 && !f.ko && !g.fx.some(o => o.k === 'laser' && o.own === f)) for (let i = 0; i < 3; i++) { const a = g.t * 6 + i * 2.1; drawEmoji(ctx, '💫', x + Math.cos(a) * 38 * z, y - 218 * z + Math.sin(a) * 9 * z, 26 * k + 4, 0, 1, 1); }
+      });
+      g.fx.forEach(o => { if (o.k !== 'bolt' && o.k !== 'box') this.fxDraw(g, ctx, o); else if (o.hit > 0) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 9 * k; const px = this.X(g, o.hx); for (let q = 0; q < 2; q++) { ctx.beginPath(); ctx.moveTo(px + 30 * k, 0); for (let i = 1; i <= 7; i++) ctx.lineTo(px + (i === 7 ? 0 : (hash(i + o.n * 9) - 0.5) * 70 * k), g.gy * i / 7 + 12 * k); ctx.stroke(); ctx.strokeStyle = '#ffe23d'; ctx.lineWidth = 4 * k; } } });
+      if (g.phase === 'ready') { ctx.fillStyle = 'rgba(6,9,30,' + 0.35 * Math.min(1, g.rt) + ')'; ctx.fillRect(-40, -40, W + 80, H + 80); }
+    },
+    fxDraw(g, c, o) {
+      const k = g.k, x = this.X(g, o.x), y = this.Y(g, o.y), t = o.t;
+      if (o.k === 'ball') { c.fillStyle = 'rgba(92,212,255,.4)'; for (let i = 1; i < 4; i++) circle(c, x - Math.sign(o.vx) * i * 14 * k, y, (15 - i * 3) * k); c.fillStyle = '#e8fbff'; circle(c, x, y, 16 * k); c.fillStyle = '#5cd4ff'; circle(c, x + 3 * k, y + 3 * k, 9 * k); }
+      if (o.k === 'wave') { const d = Math.sign(o.vx); for (let i = 5; i >= 0; i--) { const h = (105 - i * 15 + 12 * Math.sin(t * 26 + i)) * k, px = x - d * i * 17 * k; c.globalAlpha = 1 - i * 0.14; shape(c, i % 2 ? '#ffb02e' : '#ff5a1a', null, 0, q => { q.moveTo(px - 24 * k, y); q.quadraticCurveTo(px - 20 * k, y - h * 0.6, px + d * 12 * k, y - h); q.quadraticCurveTo(px + 26 * k, y - h * 0.4, px + 24 * k, y); }); } c.globalAlpha = 1; shape(c, '#fff3a8', null, 0, oval(x, y - 18 * k, 14 * k, 20 * k)); }
+      if (o.k === 'frost') { for (let i = 0; i < 3; i++) drawEmoji(c, '❄️', x - Math.sign(o.vx) * i * 26 * k, y + Math.sin(t * 14 + i) * 9 * k, (74 - i * 17) * k, t * 7, 1, 1, 1 - i * 0.28); }
+      if (o.k === 'storm') { for (let i = 0; i < 8; i++) { const w = (18 + i * 10) * k; c.strokeStyle = i % 2 ? 'rgba(220,235,255,.85)' : 'rgba(140,170,220,.8)'; c.lineWidth = 8 * k; c.beginPath(); c.ellipse(x + Math.sin(t * 9 + i * 0.7) * 11 * k, y - i * 25 * k - 8 * k, w, 9 * k, 0, t * 16 + i, t * 16 + i + 4.8); c.stroke(); } }
+      if (o.k === 'laser') { const f = o.own, px = this.X(g, f.x + o.dir * 44); if (t < 0.42) { c.fillStyle = '#ff4df0'; c.globalAlpha = 0.6; circle(c, px, y, t * 110 * k); c.fillStyle = '#fff'; circle(c, px, y, t * 55 * k); c.globalAlpha = 1; } else { const h = (30 + 7 * Math.sin(t * 60)) * k, ex = o.dir > 0 ? g.W + 20 : -20; [['rgba(255,77,240,.4)', 1.7], ['#ff4df0', 1], ['#ffffff', 0.45]].forEach(([q, z]) => { c.fillStyle = q; c.fillRect(Math.min(px, ex), y - h * z / 2, Math.abs(ex - px), h * z); circle(c, px, y, h * z * 0.62); }); } }
+      if (o.k === 'bolt' && !o.end) { const at = o.t - o.n * 0.62; c.globalAlpha = 0.35 + 0.5 * clamp(at / 0.58, 0, 1); c.fillStyle = '#ffe23d'; c.beginPath(); c.ellipse(x, this.Y(g, 0), 58 * k, 13 * k, 0, 0, TAU); c.fill(); c.globalAlpha = 1; }
+      if (o.k === 'box') { if (o.y > 0) { shape(c, '#e11d48', DK, 2, q => { q.arc(x, y - 78 * k, 36 * k, Math.PI, 0); q.closePath(); }); shape(c, null, '#e5e7eb', 1.5, q => { q.moveTo(x - 36 * k, y - 78 * k); q.lineTo(x, y - 36 * k); q.lineTo(x + 36 * k, y - 78 * k); }); } shape(c, '#b9813f', DK, 3, boxPath(x - 21 * k, y - 42 * k, 42 * k, 42 * k, 6 * k)); drawEmoji(c, o.e, x, y - 21 * k, 31 * k, 0, 1, 1); }
+    }
+  };
+  function paintRobot(c, s, skin, dt) {   // the menu poster: two robots box while Nizar steers
+    const { W, H } = s; if (!s.k) { s.k = H / 330; s.gy = H * 0.8; s.b2 = bd('horn', 'fire', 'blade', 'spider', 'wave', 0, ''); s.b1 = bd('falcon', 'elec', 'fist', 'boots', 'wave', 1, ''); }
+    c.drawImage(robotBack(s, 2), 0, 0, W, H); const k = s.k * 0.72, y = s.gy + 14 * s.k, x0 = W > H * 2 ? W * 0.42 : Math.min(W * 0.46, 250 * s.k), cy = s.t % 2.2, sw = v => (v < 0 ? 0 : v < 0.3 ? -v / 0.3 : v < 0.4 ? lerp(-1, 1, (v - 0.3) * 10) : v < 0.75 ? 1 - (v - 0.4) / 0.35 : 0);
+    const put = (px, f, b, o) => { c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(px, y, 50 * k, 8 * k, 0, 0, TAU); c.fill(); c.save(); c.translate(px, y); c.scale(k * f, k); drawBot(c, b, o); c.restore(); };
+    const q1 = sw(cy), q2 = sw(cy - 1.1), gap = 74 * k; put(x0 - gap + q1 * 8 * k, 1, s.b1, { t: s.t, q: q1, block: q2 !== 0, mad: q1 !== 0 }); put(x0 + gap - q2 * 8 * k, -1, s.b2, { t: s.t + 1, q: q2, block: q1 !== 0, mad: q2 !== 0 });
+    if (cy % 1.1 > 0.38 && cy % 1.1 < 0.52) drawEmoji(c, '💥', x0, y - 112 * k, 74 * k, 0, 1, 1);
+    c.save(); c.translate(Math.max(48 * k, x0 - 265 * k), H + 4); c.scale(k * 1.15, k * 1.15); drawNizar(c, skin, { t: s.t, look: 1 }); c.restore();
+  }
+
+  const g0 = () => g;
   let game = null;   // the game being played, if any
-  const GAMES = { fruits, space, dodge, race, fort, world: { id: 'world', title: "Mayya & Malak World", ar: 'عالم ميّا وملاك', icon: '🎨', accent: '#ff7fb5', stars: [1, 2, 3], skins: [{ e: '🎨', k: 'art', need: 0 }], howto: [] } };
+  const GAMES = { fruits, space, dodge, race, fort, robot, world: { id: 'world', title: "Mayya & Malak World", ar: 'عالم ميّا وملاك', icon: '🎨', accent: '#ff7fb5', stars: [1, 2, 3], skins: [{ e: '🎨', k: 'art', need: 0 }], howto: [] } };
 
   /* ═══════════════════════════════════════════
      LIVE SCENES — the real game worlds, used as posters in the menus
@@ -2960,6 +3514,7 @@
       put(y, S * 1.25, Math.sin(s.t * 1.1) * 0.09, () => drawRocket(c, outfit, { t: s.t, happy: 1, look: Math.sin(s.t * 1.1) }));
     } else if (id === 'race') paintRace(c, s, outfit, dt);
     else if (id === 'fort') paintFort(c, s, outfit, dt);
+    else if (id === 'robot') paintRobot(c, s, outfit, dt);
     else if (id === 'world') { if (KIT.world) KIT.world(c, s, dt); }
     else {
       drawCoast(s, c);
@@ -3038,6 +3593,14 @@
         <div class="arc-route" dir="ltr"><s data-el="rv0"></s><s data-el="rv1"></s><s data-el="rv2"></s><i data-el="raceCar">🚗</i><u>🏁</u></div>
       </div>
       <div class="arc-banners" data-el="banners"></div>
+      <div class="arc-duel" data-el="duel" dir="ltr" hidden>
+        ${[0, 1].map(i => `<div class="duel-${i}"><b data-el="dN${i}"></b><i class="hp"><u data-el="dH${i}"></u></i><i class="en"><u data-el="dE${i}"></u></i><i class="sp"><u data-el="dS${i}"></u></i></div>`).join('<strong data-el="dT">80</strong>')}
+      </div>
+      <div class="arc-lab" data-el="lab" dir="rtl" hidden></div>
+      <div class="arc-pad" data-el="pad" dir="ltr" hidden>
+        <div class="pad-lr" data-pad="lr"><span>◀</span><span>▶</span></div>
+        <div class="pad-r"><button type="button" data-pad="s" class="pad-s" aria-label="القوة الخارقة"><span>🔥</span></button><button type="button" data-pad="j" aria-label="اقفز">⬆️<small>اقفز</small></button><button type="button" data-pad="b" aria-label="الدرع">🛡️<small>صدّ</small></button><button type="button" data-pad="a" class="pad-a" aria-label="اضرب">👊<small>اضرب</small></button></div>
+      </div>
       <button class="arc-special" type="button" data-el="special" aria-label="القوة الخاصة" hidden><span></span></button>
       <div class="arc-hint" data-el="hint"></div>
       <div class="arc-modal" data-el="pause" hidden>
@@ -3074,6 +3637,13 @@
     stage.addEventListener('click', onClick);
     // pointerdown, so that a second finger works while the first one is steering
     els.special.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (g && g.state === 'play' && game.nitro) game.nitro(g); });
+    // the fight buttons: several fingers at once, and a thumb may slide between left and right
+    const held = {}, tell = (k, d) => { if (g && game.press && (g.state === 'play' || !d)) game.press(g, k, d); };
+    const side = e => { const b = els.pad.querySelector('.pad-lr').getBoundingClientRect(); return e.clientX < b.left + b.width / 2 ? 'l' : 'r'; };
+    els.pad.addEventListener('pointerdown', e => { const b = e.target.closest('[data-pad]'); if (!b) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ } const lr = b.dataset.pad === 'lr', k = lr ? side(e) : b.dataset.pad; held[e.pointerId] = { k, lr, b }; b.classList.add(lr ? 'on-' + k : 'on'); tell(k, true); });
+    els.pad.addEventListener('pointermove', e => { const h = held[e.pointerId]; if (!h || !h.lr) return; const k = side(e); if (k !== h.k) { tell(h.k, false); h.b.classList.remove('on-' + h.k); h.k = k; h.b.classList.add('on-' + k); tell(k, true); } });
+    ['pointerup', 'pointercancel'].forEach(t => els.pad.addEventListener(t, e => { const h = held[e.pointerId]; if (!h) return; delete held[e.pointerId]; h.b.classList.remove('on', 'on-l', 'on-r'); tell(h.k, false); }));
+    els.pad.addEventListener('contextmenu', e => e.preventDefault());
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
@@ -3289,7 +3859,7 @@
     Object.keys(hudCache).forEach(k => delete hudCache[k]);
     powersKey = ''; els.powers.innerHTML = '';
     els.scoreIco.textContent = game.scoreIcon;
-    els.race.hidden = !game.hud;
+    els.race.hidden = game.id !== 'race';
     els.special.hidden = !game.special; els.special.firstChild.textContent = game.special || '';
     ['face', 'pauseFace', 'overFace'].forEach(k => { els[k].innerHTML = faceImg(game); });
     els.muteBtn.textContent = Sound.muted ? '🔇' : '🔊';
@@ -3337,7 +3907,7 @@
   }
 
   function start() {
-    els.over.hidden = true; els.pause.hidden = true; els.boss.hidden = true;
+    els.over.hidden = true; els.pause.hidden = true; els.boss.hidden = true; els.duel.hidden = els.lab.hidden = els.pad.hidden = true;
     els.banners.innerHTML = '';
     const dim = resizeCanvas();
     g = runtime(dim);
@@ -3345,7 +3915,7 @@
     game.init(g);
     resetHud();
     els.hint.textContent = game.hint;
-    els.hint.classList.add('show');
+    els.hint.classList.toggle('show', !!game.hint);
     Sound.music(game.song);
     last = performance.now(); acc = 0;
     if (!raf) raf = requestAnimationFrame(frame);
@@ -3411,7 +3981,7 @@
   function resume() {
     if (!g || g.state !== 'paused') return;
     els.pause.hidden = true;
-    g.state = 'countdown'; g.countdown = 3; g.cd = 4;
+    if (g.phase === 'lab') g.state = 'play'; else { g.state = 'countdown'; g.countdown = 3; g.cd = 4; }
     last = performance.now();
     Sound.resumeMusic();
   }
@@ -3596,7 +4166,7 @@
       const draw = () => {
         const m = Store.get('mode_' + id, G.modes[0].k), st = Store.get(id + '_st_' + m, []) || [], open = Math.min(G.levels, st.length + 1), cur = clamp(Store.get('lv_' + id + '_' + m, 1) | 0, 1, open);
         root.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
-        box.innerHTML = Array.from({ length: G.levels }, (_, i) => `<button type="button" data-lv="${i + 1}" class="${i + 1 === cur ? 'sel' : ''}${(i + 1) % 5 ? '' : ' boss'}" ${i + 1 > open ? 'disabled' : ''} aria-label="المرحلة ${i + 1}"><b>${i + 1 > open ? '🔒' : (i + 1) % 5 ? i + 1 : '🦂'}</b><small>${'★'.repeat(st[i] || 0) + '☆'.repeat(3 - (st[i] || 0))}</small></button>`).join('');
+        box.innerHTML = Array.from({ length: G.levels }, (_, i) => `<button type="button" data-lv="${i + 1}" class="${i + 1 === cur ? 'sel' : ''}${(i + 1) % 5 ? '' : ' boss'}" ${i + 1 > open ? 'disabled' : ''} aria-label="المرحلة ${i + 1}"><b>${i + 1 > open ? '🔒' : (i + 1) % 5 ? i + 1 : G.bossIcon || '🦂'}</b><small>${'★'.repeat(st[i] || 0) + '☆'.repeat(3 - (st[i] || 0))}</small></button>`).join('');
       };
       draw();
       root.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { Store.set('mode_' + id, b.dataset.mode); Sound.sfx.click(); draw(); }));

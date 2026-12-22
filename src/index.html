@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Lalezar&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://nnephlqlztgwoivoenbh.supabase.co" crossorigin />
   <link rel="stylesheet" href="assets/site.css?v=3" />
-  <link rel="stylesheet" href="assets/games.css?v=8" />
+  <link rel="stylesheet" href="assets/games.css?v=9" />
 
   <script>
     (function () {
@@ -73,6 +73,7 @@
             <button type="button" data-game="race" class="qp g-race"><span class="qp-ic" aria-hidden="true" data-char="race">🏎️</span><b>ورشة مرام وشيخة</b><small>▶ العب</small></button>
             <button type="button" data-game="fort" class="qp g-fort"><span class="qp-ic" aria-hidden="true" data-char="fort">🏰</span><b>قلعة آدم</b><small>▶ العب</small></button>
             <button type="button" data-game="world" class="qp g-world"><span class="qp-ic" aria-hidden="true" data-char="world">🎨</span><b>عالم ميّا وملاك</b><small>▶ ادخل</small></button>
+            <button type="button" data-game="robot" class="qp g-robot"><span class="qp-ic" aria-hidden="true" data-char="robot">🤖</span><b>روبوتات نزار</b><small>▶ العب</small></button>
           </div>
           <p class="hero-bio" id="heroBio"></p>
           <div class="hero-actions">
@@ -102,7 +103,7 @@
           <span class="sec-icon" aria-hidden="true">🕹️</span>
           <div>
             <h2 id="arcadeTitle">العب معي</h2>
-            <p>ست ألعاب سويتها أنا وأصحابي. اكتب اسمك، العب، وشوف ترتيبك مع كل اللاعبين.</p>
+            <p>سبع ألعاب سويتها أنا وأصحابي. اكتب اسمك، العب، وشوف ترتيبك مع كل اللاعبين.</p>
           </div>
         </div>
         <div class="arcade-grid">
@@ -148,6 +149,13 @@
             <span class="game-desc">ارسمي ولوّني وركّبي البازل في عالمكم الخاص! 🎨🧩</span>
             <span class="game-play">▶ ادخلي عالمنا</span>
           </button>
+          <button class="game-card g-robot" type="button" data-game="robot">
+            <span class="game-best" data-best="robot"></span>
+            <canvas class="game-scene" data-scene="robot" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">روبوتات نزار</b><small>Nizar Robotic</small></span>
+            <span class="game-desc">اصنع روبوتك، اختار قوته الخارقة، وقاتل في الحلبة! للأبطال من عمر ٩ وفوق 🤖⚔️</span>
+            <span class="game-play">▶ العب</span>
+          </button>
         </div>
 
         <div class="board-card">
@@ -159,6 +167,7 @@
               <button type="button" role="tab" aria-selected="false" data-board="dodge"><span class="tab-face" aria-hidden="true" data-char="dodge">🛹</span> سكيت نُمير</button>
               <button type="button" role="tab" aria-selected="false" data-board="race"><span class="tab-face" aria-hidden="true" data-char="race">🏎️</span> ورشة مرام وشيخة</button>
               <button type="button" role="tab" aria-selected="false" data-board="fort"><span class="tab-face" aria-hidden="true" data-char="fort">🏰</span> قلعة آدم</button>
+              <button type="button" role="tab" aria-selected="false" data-board="robot"><span class="tab-face" aria-hidden="true" data-char="robot">🤖</span> روبوتات نزار</button>
             </div>
           </div>
           <div id="boardBody" role="tabpanel"></div>
@@ -238,7 +247,7 @@
 
   <script src="assets/shared.js?v=2"></script>
   <script src="assets/app.js?v=4"></script>
-  <script src="assets/games.js?v=9"></script>
+  <script src="assets/games.js?v=10"></script>
   <script src="assets/studio.js?v=1"></script>
   <script src="assets/arcade.js?v=5"></script>
   <script>
