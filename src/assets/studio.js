@@ -92,7 +92,7 @@
     }
     root.hidden = false; document.body.classList.add('no-scroll'); snd.music('world'); home(); root.querySelector('.st-x').focus({ preventScroll: true });
   }
-  function close() { go(null); root.hidden = true; document.body.classList.remove('no-scroll'); snd.stopMusic(); if (focusBack && focusBack.focus) focusBack.focus({ preventScroll: true }); }
+  function close() { go(null); root.hidden = true; document.body.classList.remove('no-scroll'); snd.stopMusic(); window.dispatchEvent(new Event('salim:progress')); if (focusBack && focusBack.focus) focusBack.focus({ preventScroll: true }); }
   function go(v, name) { if (leave) { leave(); leave = null; } view = v; body.innerHTML = ''; body.className = 'st-body st-v-' + v; body.scrollTop = 0; backBtn.style.visibility = v === 'home' ? 'hidden' : ''; title.textContent = name || ''; paintStars(); }
 
   function home() {

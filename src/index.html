@@ -7,8 +7,8 @@
   <meta name="description" content="SALIM TRX — قيمر عُماني، جناح أيمن، والقائد 👑" />
 
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#3fb2f0" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0a0d38" media="(prefers-color-scheme: dark)" />
   <meta name="application-name" content="SalimTrx" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,15 +19,16 @@
 
   <meta property="og:title" content="SalimTrx" />
   <meta property="og:description" content="SALIM TRX — قيمر عُماني، جناح أيمن، والقائد 👑" />
-  <meta property="og:image" content="pic/icon-512.png" />
+  <meta property="og:image" content="https://salimpro.vercel.app/pic/island.webp" />
   <meta property="og:type" content="website" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Lalezar&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lalezar&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://nnephlqlztgwoivoenbh.supabase.co" crossorigin />
   <link rel="stylesheet" href="assets/site.css?v=3" />
   <link rel="stylesheet" href="assets/games.css?v=9" />
+  <link rel="stylesheet" href="assets/ocean.css?v=1" />
 
   <script>
     (function () {
@@ -48,7 +49,7 @@
         <span class="ltr">SalimTrx</span>
       </a>
       <div class="topbar-actions">
-        <span class="visits" id="visits" hidden title="عدد الزيارات">👀 <b id="visitsNum">—</b> زيارة</span>
+        <button class="pet-btn" id="petBtn" type="button" aria-label="حيوانات سالم المخفية"><span aria-hidden="true">🐾</span><span id="petNum" dir="ltr">0/8</span></button>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي">
           <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -58,43 +59,21 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-bg" aria-hidden="true"></div>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <p class="pill"><span class="pill-dot" aria-hidden="true"></span><span id="heroPill"></span></p>
-          <h1 class="hero-title" id="heroHandle"></h1>
-          <p class="hero-tagline" id="heroTagline"></p>
-          <div class="quick-play" id="quickPlay">
-            <button type="button" data-game="fruits" class="qp g-fruits"><span class="qp-ic" aria-hidden="true" data-char="fruits">🍞</span><b>خبز سالم</b><small>▶ العب</small></button>
-            <button type="button" data-game="space" class="qp g-space"><span class="qp-ic" aria-hidden="true" data-char="space">🚀</span><b>صاروخ خالد</b><small>▶ العب</small></button>
-            <button type="button" data-game="dodge" class="qp g-dodge"><span class="qp-ic" aria-hidden="true" data-char="dodge">🏃</span><b>سكيت نُمير</b><small>▶ العب</small></button>
-            <button type="button" data-game="race" class="qp g-race"><span class="qp-ic" aria-hidden="true" data-char="race">🏎️</span><b>ورشة مرام وشيخة</b><small>▶ العب</small></button>
-            <button type="button" data-game="fort" class="qp g-fort"><span class="qp-ic" aria-hidden="true" data-char="fort">🏰</span><b>قلعة آدم</b><small>▶ العب</small></button>
-            <button type="button" data-game="world" class="qp g-world"><span class="qp-ic" aria-hidden="true" data-char="world">🎨</span><b>عالم ميّا وملاك</b><small>▶ ادخل</small></button>
-            <button type="button" data-game="robot" class="qp g-robot"><span class="qp-ic" aria-hidden="true" data-char="robot">🤖</span><b>روبوتات نزار</b><small>▶ العب</small></button>
-          </div>
-          <p class="hero-bio" id="heroBio"></p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="#arcade" id="heroPlay">🏆 الألعاب والصدارة</a>
-            <a class="btn btn-ghost" href="#about">تعرّف عليّ</a>
-          </div>
-          <div class="age-ticker" id="ageTicker">
-            <span aria-hidden="true">🎂</span>
-            <span>عمري الحين</span>
-            <b id="ageText">—</b>
-            <span class="clock" id="ageClock" title="ساعات:دقايق:ثواني"></span>
-          </div>
-        </div>
-        <div class="hero-card-wrap">
-          <div class="player-card" id="playerCard" role="img" aria-label="بطاقة لاعب سالم"></div>
-        </div>
+    <section class="isle" id="top" aria-labelledby="isleName">
+      <div class="isle-stage" id="isle" aria-hidden="true"></div>
+      <div class="isle-title" id="isleTitle"><h1 id="isleName">جزيرة سالم</h1><p id="heroTagline"></p></div>
+      <div class="isle-foot" id="isleFoot">
+        <div id="isleSlot" style="display:contents" aria-live="polite"></div>
+        <div class="dock" id="dock" role="group" aria-label="الألعاب في الجزيرة"></div>
       </div>
+      <div class="isle-waves" aria-hidden="true"><svg viewBox="0 0 2400 44" preserveAspectRatio="none"><path fill="currentColor" d="M0 22 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 V44 H0Z"/></svg><svg viewBox="0 0 2400 44" preserveAspectRatio="none"><path fill="currentColor" d="M0 22 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 q75 -22 150 0 t150 0 V44 H0Z"/></svg></div>
     </section>
 
+    <div class="sea">
+    <div class="reef" aria-hidden="true" id="reef"><svg class="" viewBox="0 0 64 40" style="top:12%;--w:54px;--t:26s;--dl:0s"><path fill="#ff7a1a" d="M18 20L2 6v28z"/><ellipse cx="36" cy="20" rx="24" ry="15" fill="#ffb02e"/><path fill="#ff7a1a" d="M30 6q10-8 16 1zM34 24q-8 8-12 1z"/><circle cx="48" cy="16" r="5" fill="#fff"/><circle cx="49.500" cy="16" r="2.600" fill="#14123f"/></svg><svg class="back" viewBox="0 0 64 40" style="top:34%;--w:40px;--t:34s;--dl:-12s"><path fill="#d13f86" d="M18 20L2 6v28z"/><ellipse cx="36" cy="20" rx="24" ry="15" fill="#ff7ab8"/><path fill="#d13f86" d="M30 6q10-8 16 1zM34 24q-8 8-12 1z"/><circle cx="48" cy="16" r="5" fill="#fff"/><circle cx="49.500" cy="16" r="2.600" fill="#14123f"/></svg><svg class="" viewBox="0 0 64 40" style="top:58%;--w:66px;--t:40s;--dl:-20s"><path fill="#2aa5d8" d="M18 20L2 6v28z"/><ellipse cx="36" cy="20" rx="24" ry="15" fill="#7fe3ff"/><path fill="#2aa5d8" d="M30 6q10-8 16 1zM34 24q-8 8-12 1z"/><circle cx="48" cy="16" r="5" fill="#fff"/><circle cx="49.500" cy="16" r="2.600" fill="#14123f"/></svg><svg class="back" viewBox="0 0 64 40" style="top:74%;--w:34px;--t:24s;--dl:-6s"><path fill="#e39100" d="M18 20L2 6v28z"/><ellipse cx="36" cy="20" rx="24" ry="15" fill="#ffd93d"/><path fill="#e39100" d="M30 6q10-8 16 1zM34 24q-8 8-12 1z"/><circle cx="48" cy="16" r="5" fill="#fff"/><circle cx="49.500" cy="16" r="2.600" fill="#14123f"/></svg><svg class="" viewBox="0 0 64 40" style="top:88%;--w:46px;--t:30s;--dl:-16s"><path fill="#7c5ce0" d="M18 20L2 6v28z"/><ellipse cx="36" cy="20" rx="24" ry="15" fill="#b69cff"/><path fill="#7c5ce0" d="M30 6q10-8 16 1zM34 24q-8 8-12 1z"/><circle cx="48" cy="16" r="5" fill="#fff"/><circle cx="49.500" cy="16" r="2.600" fill="#14123f"/></svg><i style="left:6%;--w:14px;--t:17s;--dl:-2s"></i><i style="left:21%;--w:9px;--t:13s;--dl:-8s"></i><i style="left:38%;--w:20px;--t:22s;--dl:-14s"></i><i style="left:57%;--w:10px;--t:15s;--dl:-5s"></i><i style="left:73%;--w:16px;--t:19s;--dl:-11s"></i><i style="left:90%;--w:12px;--t:14s;--dl:-3s"></i></div>
     <nav class="section-nav" aria-label="أقسام الصفحة">
       <div class="container"><div class="chips" id="sectionNav"></div></div>
+      <div class="dive-line" id="diveLine" aria-hidden="true"><svg viewBox="0 0 76 48"><path fill="none" stroke="#14123f" stroke-width="4" stroke-linecap="round" d="M34 12V4h-9"/><rect x="24" y="11" width="24" height="12" rx="5" fill="#ffc83d" stroke="#14123f" stroke-width="3"/><path fill="#d8232a" stroke="#14123f" stroke-width="3" d="M66 22l8-7v28l-8-7z"/><rect x="4" y="18" width="64" height="26" rx="13" fill="#ffc83d" stroke="#14123f" stroke-width="3"/><g fill="#bfeaff" stroke="#14123f" stroke-width="3"><circle cx="20" cy="31" r="6"/><circle cx="38" cy="31" r="6"/><circle cx="55" cy="31" r="5"/></g></svg></div>
     </nav>
 
     <section class="section" id="arcade" aria-labelledby="arcadeTitle">
@@ -103,7 +82,7 @@
           <span class="sec-icon" aria-hidden="true">🕹️</span>
           <div>
             <h2 id="arcadeTitle">العب معي</h2>
-            <p>سبع ألعاب سويتها أنا وأصحابي. اكتب اسمك، العب، وشوف ترتيبك مع كل اللاعبين.</p>
+            <p>سبع ألعاب سويتها أنا وأصحابي. اجمع النجوم واختم جوازك.</p>
           </div>
         </div>
         <div class="arcade-grid">
@@ -158,9 +137,14 @@
           </button>
         </div>
 
+        <div class="pass" id="passport" aria-label="جواز المغامرات">
+          <div class="pass-page" id="passId"></div>
+          <div class="pass-page"><div class="stamps" id="passStamps"></div></div>
+        </div>
+
         <div class="board-card">
           <div class="board-head">
-            <h3>🏆 لوحة الصدارة</h3>
+            <h3>لوحة الصدارة</h3>
             <div class="seg" role="tablist" aria-label="اختر اللعبة" id="boardTabs">
               <button type="button" role="tab" aria-selected="true" data-board="fruits"><span class="tab-face" aria-hidden="true" data-char="fruits">🍞</span> خبز سالم</button>
               <button type="button" role="tab" aria-selected="false" data-board="space"><span class="tab-face" aria-hidden="true" data-char="space">🚀</span> صاروخ خالد</button>
@@ -185,6 +169,7 @@
           </div>
         </div>
         <div class="about-grid">
+          <div class="hero-card-wrap"><div class="player-card" id="playerCard" role="img" aria-label="بطاقة لاعب سالم"></div></div>
           <img class="about-photo" id="aboutPhoto" alt="صورة سالم" loading="lazy" />
           <div class="about-body">
             <div>
@@ -192,6 +177,12 @@
               <div class="chip-row" id="aboutNicks" style="margin-top:10px"></div>
             </div>
             <p class="about-bio" id="aboutBio"></p>
+            <div class="age-ticker" id="ageTicker">
+              <span aria-hidden="true">🎂</span>
+              <span>عمري الحين</span>
+              <b id="ageText">—</b>
+              <span class="clock" id="ageClock" title="ساعات:دقايق:ثواني"></span>
+            </div>
             <dl class="facts" id="aboutFacts"></dl>
             <div>
               <div class="sub-label">أنا</div>
@@ -211,10 +202,12 @@
     </section>
 
     <div id="sections"></div>
-  </main>
 
   <footer class="footer">
+    <svg class="footer-bed" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true"><path fill="#cfa766" d="M0 90Q200 30 420 80T860 60T1200 90V300H0Z"/><path fill="#f0cf8e" d="M0 130Q260 80 560 125T1200 115V300H0Z"/></svg>
     <div class="container footer-inner">
+      <a class="btn btn-primary" href="#top">اطلع للجزيرة</a>
+      <span class="visits" id="visits" hidden title="عدد الزيارات">👀 <b id="visitsNum">—</b> زيارة</span>
       <span><span class="ltr">SALIMTRX</span> <span id="year"></span> — صُنع بـ ❤️ و 🎮</span>
       <a href="admin.html" rel="nofollow">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -222,6 +215,16 @@
       </a>
     </div>
   </footer>
+    </div>
+  </main>
+
+  <dialog class="dlg pets-dlg" id="petDialog" aria-labelledby="petTitle">
+    <button class="icon-btn dlg-close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <h2 id="petTitle">وين حيوانات سالم؟</h2>
+    <p>ثمانية حيوانات مختبية في الجزيرة. لفّ الجزيرة واضغط عليها.</p>
+    <div class="pets-grid" id="petGrid"></div>
+    <div class="pets-hint" id="petHint" role="status"></div>
+  </dialog>
 
   <dialog class="dlg" id="itemDialog" aria-labelledby="dlgTitle">
     <button class="icon-btn dlg-close" type="button" id="dlgClose" aria-label="إغلاق">
@@ -246,10 +249,11 @@
   </div>
 
   <script src="assets/shared.js?v=2"></script>
-  <script src="assets/app.js?v=4"></script>
-  <script src="assets/games.js?v=10"></script>
-  <script src="assets/studio.js?v=1"></script>
-  <script src="assets/arcade.js?v=5"></script>
+  <script src="assets/app.js?v=5"></script>
+  <script src="assets/games.js?v=11"></script>
+  <script src="assets/studio.js?v=2"></script>
+  <script src="assets/arcade.js?v=6"></script>
+  <script src="assets/isle.js?v=1"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

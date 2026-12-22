@@ -3,9 +3,14 @@
 let _arcadeReturnFocus = null;
 let _arcadeOpenKey = null;
 
+let _arcadeOpening = false;
 function openGame(key) {
+  if (_arcadeOpening || (key !== 'world' && !Arcade.games[key])) return;
+  const go = () => { _arcadeOpening = false; _openGame(key); };
+  if (window.irisTo) { _arcadeOpening = true; window.irisTo(key, go); } else go();
+}
+function _openGame(key) {
   if (key === 'world') { window.Studio.open(); return; }   // Mayya & Malak's world is not a score game
-  if (!Arcade.games[key]) return;
   const overlay = document.getElementById('gameOverlay');
   const body = document.getElementById('gameBody');
   _arcadeReturnFocus = document.activeElement;
@@ -23,7 +28,7 @@ function closePanel() {
   document.getElementById('gameBody').innerHTML = '';
   const k = _arcadeOpenKey; _arcadeOpenKey = null;
   if (k) renderMainBoard(k, true);
-  if (_arcadeReturnFocus && _arcadeReturnFocus.focus) _arcadeReturnFocus.focus();
+  if (_arcadeReturnFocus && _arcadeReturnFocus.focus) _arcadeReturnFocus.focus({ preventScroll: true });
 }
 
 /* ── Score storage ─────────────────────── */
@@ -93,7 +98,7 @@ async function renderMainBoard(game, force) {
 }
 
 (function initArcade() {
-  document.querySelectorAll('.game-card[data-game], .qp[data-game]').forEach((b) => b.addEventListener('click', () => openGame(b.dataset.game)));
+  document.querySelectorAll('.game-card[data-game]').forEach((b) => b.addEventListener('click', () => openGame(b.dataset.game)));
   document.querySelectorAll('#boardTabs [data-board]').forEach((b) => b.addEventListener('click', () => renderMainBoard(b.dataset.board)));
   document.getElementById('gameClose').addEventListener('click', closePanel);
   document.getElementById('gameOverlay').addEventListener('click', (e) => { if (e.target.id === 'gameOverlay') closePanel(); });

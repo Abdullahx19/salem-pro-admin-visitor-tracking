@@ -17,8 +17,8 @@
   /* ── Theme ───────────────────────────── */
   function syncThemeIcon() {
     const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    $('themeIconMoon').hidden = dark;
-    $('themeIconSun').hidden = !dark;
+    $('themeIconMoon').toggleAttribute('hidden', dark);   // svg has no .hidden
+    $('themeIconSun').toggleAttribute('hidden', !dark);
   }
   $('themeBtn').addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -94,13 +94,8 @@
 
   /* ── Hero + player card ──────────────── */
   function renderHero(p, c) {
-    $('heroPill').textContent = [p.name, p.location].filter(Boolean).join('، ');
-    const words = String(p.handle || 'SALIM TRX').trim().split(/\s+/);
-    $('heroHandle').innerHTML = words.map((w) => `<span class="line">${esc(w)}</span>`).join('');
-    $('heroHandle').setAttribute('aria-label', words.join(' '));
     $('heroTagline').textContent = p.tagline || '';
-    $('heroBio').innerHTML = nl2br(p.bio || '');
-    $('heroPlay').hidden = $('quickPlay').hidden = !c.settings.showArcade;
+    $('isleFoot').hidden = !c.settings.showArcade;
 
     const card = p.card || {};
     const st = Array.isArray(card.stats) ? card.stats.slice(0, 6) : [];
@@ -166,7 +161,7 @@
     $('aboutPhoto').hidden = !photo;
     if (photo) $('aboutPhoto').src = photo;
     $('aboutName').textContent = p.name || '';
-    $('aboutNicks').innerHTML = (p.nicknames || []).map((n, i) => `<span class="chip ${i === 0 ? 'chip-accent' : 'chip-gold'}">${esc(n)}</span>`).join('');
+    $('aboutNicks').innerHTML = (p.nicknames || []).concat(p.location || []).map((n, i) => `<span class="chip ${i === 0 ? 'chip-accent' : 'chip-gold'}">${esc(n)}</span>`).join('');
     $('aboutBio').innerHTML = nl2br(p.bio || '');
     $('aboutTags').innerHTML = (p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('');
     $('aboutGoalsWrap').hidden = !(p.goals || []).length;
@@ -299,7 +294,7 @@
   }
 
   function renderNav(c) {
-    const links = [];
+    const links = [['top', '🏝️', 'الجزيرة']];
     if (c.settings.showArcade) links.push(['arcade', '🎮', 'العب الألعاب']);
     links.push(['about', '👦', 'عن سالم']);
     c.sections.filter(isShown).forEach((s) => links.push([domId(s), s.icon || '✨', s.title]));

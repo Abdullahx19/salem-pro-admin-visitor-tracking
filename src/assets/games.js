@@ -3625,7 +3625,9 @@
           <div class="arc-best">🏆 أفضل نتيجة: <b data-el="best">0</b></div>
           <div class="arc-next" data-el="next"></div>
           <div class="arc-unlock" data-el="unlock" hidden></div>
+          <div class="arc-stamp" data-el="stamp" hidden></div>
           <button class="arc-big" type="button" data-act="restart">🔄 العب مرة ثانية</button>
+          <button class="arc-try" type="button" data-act="try" data-el="try"></button>
           <button class="arc-link" type="button" data-act="exit">🏠 رجوع للقائمة</button>
         </div>
       </div>`;
@@ -3952,6 +3954,11 @@
       els.unlock.hidden = false;
       els.unlock.textContent = (game.wins ? '🔓 فتحت سيارة جديدة: ' : '🔓 فتحت شخصية جديدة: ') + unlocked.map(skinName).join(' · ');
     } else els.unlock.hidden = true;
+    // a first or better star is stamped in the passport; and one more game to try, the least played first
+    els.stamp.hidden = !(stars > game.stars.filter(s => prevBest >= s).length);
+    els.stamp.innerHTML = faceImg(game) + '<span>ختم جديد في جوازك!</span>';
+    const nx = Object.keys(GAMES).filter(k => k !== id && k !== 'world').sort((a, b) => Store.get('plays_' + a, 0) - Store.get('plays_' + b, 0))[0];
+    els.try.dataset.id = nx; els.try.innerHTML = faceImg(GAMES[nx]) + '<span>جرّب ' + GAMES[nx].ar + '</span>';
     const spans = els.stars.children;
     for (let i = 0; i < 3; i++) {
       spans[i].className = '';
@@ -3995,6 +4002,7 @@
     else if (act === 'resume') resume();
     else if (act === 'restart') start();
     else if (act === 'exit') close();
+    else if (act === 'try') { const k = btn.dataset.id; if (window.closePanel) window.closePanel(); else close(true); if (window.openGame) window.openGame(k); }
     else if (act === 'mute') { Sound.toggleMute(); els.muteBtn.textContent = Sound.muted ? '🔇' : '🔊'; if (!Sound.muted) Sound.sfx.click(); }
     else if (act === 'music') {
       Sound.toggleMusic();
@@ -4188,6 +4196,7 @@
       const b = bestOf(el.dataset.best);
       el.textContent = b > 0 ? '🏆 ' + b : '✨ جديد';
     });
+    window.dispatchEvent(new Event('salim:progress'));
   }
 
   let posterTimer = 0, posterW = window.innerWidth;
@@ -4197,7 +4206,7 @@
   });
 
   // what Mayya & Malak's world (studio.js) borrows from here
-  const KIT = { Store, shape, oval, poly, circle, star5, camel, girl: drawGirl, car: drawCar, pic: propPic, mountScene, face: id => FACES[id]('art'),
+  const KIT = { Store, shape, oval, poly, circle, star5, camel, girl: drawGirl, car: drawCar, pic: propPic, mountScene, face: id => FACES[id](GAMES[id] && GAMES[id].skins ? currentSkin(GAMES[id]).k : 'art'),
     emoji: (x, e, a, b, s) => { x.save(); x.font = s * 0.86 + 'px ' + EMOJI_FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, a, b + s * 0.05); x.restore(); },
     lines: (w, ink) => { LINES = w; if (ink) INKC = ink; }, worldReady: () => updateCards() };
   window.Arcade = { kit: KIT, open, close, mountLobby, updateCards, playerName, games: GAMES, sound: Sound };
