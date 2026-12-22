@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SalimTrx</title>
+  <meta name="description" content="SALIM TRX — قيمر عُماني، جناح أيمن، والقائد 👑" />
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
+  <meta name="application-name" content="SalimTrx" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SalimTrx" />
+  <link rel="apple-touch-icon" href="pic/icon-192.png" />
+  <link rel="icon" type="image/png" href="pic/icon-192.png" />
+
+  <meta property="og:title" content="SalimTrx" />
+  <meta property="og:description" content="SALIM TRX — قيمر عُماني، جناح أيمن، والقائد 👑" />
+  <meta property="og:image" content="pic/icon-512.png" />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Lalezar&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://nnephlqlztgwoivoenbh.supabase.co" crossorigin />
+  <link rel="stylesheet" href="assets/site.css?v=3" />
+  <link rel="stylesheet" href="assets/games.css?v=8" />
+
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('salimtrx:theme'); } catch (e) {}
+      if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body class="loading">
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top" aria-label="SalimTrx — أعلى الصفحة">
+        <img src="pic/icon-192.png" alt="" width="32" height="32" />
+        <span class="ltr">SalimTrx</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="visits" id="visits" hidden title="عدد الزيارات">👀 <b id="visitsNum">—</b> زيارة</span>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="pill"><span class="pill-dot" aria-hidden="true"></span><span id="heroPill"></span></p>
+          <h1 class="hero-title" id="heroHandle"></h1>
+          <p class="hero-tagline" id="heroTagline"></p>
+          <div class="quick-play" id="quickPlay">
+            <button type="button" data-game="fruits" class="qp g-fruits"><span class="qp-ic" aria-hidden="true" data-char="fruits">🍞</span><b>خبز سالم</b><small>▶ العب</small></button>
+            <button type="button" data-game="space" class="qp g-space"><span class="qp-ic" aria-hidden="true" data-char="space">🚀</span><b>صاروخ خالد</b><small>▶ العب</small></button>
+            <button type="button" data-game="dodge" class="qp g-dodge"><span class="qp-ic" aria-hidden="true" data-char="dodge">🏃</span><b>سكيت نُمير</b><small>▶ العب</small></button>
+            <button type="button" data-game="race" class="qp g-race"><span class="qp-ic" aria-hidden="true" data-char="race">🏎️</span><b>ورشة مرام وشيخة</b><small>▶ العب</small></button>
+            <button type="button" data-game="fort" class="qp g-fort"><span class="qp-ic" aria-hidden="true" data-char="fort">🏰</span><b>قلعة آدم</b><small>▶ العب</small></button>
+            <button type="button" data-game="world" class="qp g-world"><span class="qp-ic" aria-hidden="true" data-char="world">🎨</span><b>عالم ميّا وملاك</b><small>▶ ادخل</small></button>
+          </div>
+          <p class="hero-bio" id="heroBio"></p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#arcade" id="heroPlay">🏆 الألعاب والصدارة</a>
+            <a class="btn btn-ghost" href="#about">تعرّف عليّ</a>
+          </div>
+          <div class="age-ticker" id="ageTicker">
+            <span aria-hidden="true">🎂</span>
+            <span>عمري الحين</span>
+            <b id="ageText">—</b>
+            <span class="clock" id="ageClock" title="ساعات:دقايق:ثواني"></span>
+          </div>
+        </div>
+        <div class="hero-card-wrap">
+          <div class="player-card" id="playerCard" role="img" aria-label="بطاقة لاعب سالم"></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="section-nav" aria-label="أقسام الصفحة">
+      <div class="container"><div class="chips" id="sectionNav"></div></div>
+    </nav>
+
+    <section class="section" id="arcade" aria-labelledby="arcadeTitle">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-icon" aria-hidden="true">🕹️</span>
+          <div>
+            <h2 id="arcadeTitle">العب معي</h2>
+            <p>ست ألعاب سويتها أنا وأصحابي. اكتب اسمك، العب، وشوف ترتيبك مع كل اللاعبين.</p>
+          </div>
+        </div>
+        <div class="arcade-grid">
+          <button class="game-card g-fruits" type="button" data-game="fruits">
+            <span class="game-best" data-best="fruits"></span>
+            <canvas class="game-scene" data-scene="fruits" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">خبز سالم</b><small>Salim's Bread Party</small></span>
+            <span class="game-desc">ساعد سالم يمسك الخبز والصمون في عُمان! 🍞🌴</span>
+            <span class="game-play">▶ العب</span>
+          </button>
+          <button class="game-card g-space" type="button" data-game="space">
+            <span class="game-best" data-best="space"></span>
+            <canvas class="game-scene" data-scene="space" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">صاروخ خالد</b><small>Khalid Rocket Hero</small></span>
+            <span class="game-desc">طِر مع خالد واحمِ سماء عُمان من الوحوش! 🌙👹</span>
+            <span class="game-play">▶ العب</span>
+          </button>
+          <button class="game-card g-dodge" type="button" data-game="dodge">
+            <span class="game-best" data-best="dodge"></span>
+            <canvas class="game-scene" data-scene="dodge" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">سكيت نُمير</b><small>Numair Skate King</small></span>
+            <span class="game-desc">تزلّج مع نُمير بين القلاع والسوق والبحر! 🛹🌴</span>
+            <span class="game-play">▶ العب</span>
+          </button>
+          <button class="game-card g-race" type="button" data-game="race">
+            <span class="game-best" data-best="race"></span>
+            <canvas class="game-scene" data-scene="race" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">ورشة مرام وشيخة</b><small>Maram &amp; Sheikha Garage</small></span>
+            <span class="game-desc">اسبق سالم وخالد ونُمير في ٣ لفات، وافتح سيارات جديدة! 🏎️🐪</span>
+            <span class="game-play">▶ العب</span>
+          </button>
+          <button class="game-card g-fort" type="button" data-game="fort">
+            <span class="game-best" data-best="fort"></span>
+            <canvas class="game-scene" data-scene="fort" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">قلعة آدم</b><small>Adam's Fort Hero</small></span>
+            <span class="game-desc">احمِ القلعة مع آدم من الروبوتات — ١٥ مرحلة و٣ مستويات! 🏰💥</span>
+            <span class="game-play">▶ العب</span>
+          </button>
+          <button class="game-card g-world" type="button" data-game="world">
+            <span class="game-best">✨ جديد</span>
+            <canvas class="game-scene" data-scene="world" aria-hidden="true"></canvas>
+            <span class="game-title"><b lang="ar">عالم ميّا وملاك</b><small>Mayya &amp; Malak World</small></span>
+            <span class="game-desc">ارسمي ولوّني وركّبي البازل في عالمكم الخاص! 🎨🧩</span>
+            <span class="game-play">▶ ادخلي عالمنا</span>
+          </button>
+        </div>
+
+        <div class="board-card">
+          <div class="board-head">
+            <h3>🏆 لوحة الصدارة</h3>
+            <div class="seg" role="tablist" aria-label="اختر اللعبة" id="boardTabs">
+              <button type="button" role="tab" aria-selected="true" data-board="fruits"><span class="tab-face" aria-hidden="true" data-char="fruits">🍞</span> خبز سالم</button>
+              <button type="button" role="tab" aria-selected="false" data-board="space"><span class="tab-face" aria-hidden="true" data-char="space">🚀</span> صاروخ خالد</button>
+              <button type="button" role="tab" aria-selected="false" data-board="dodge"><span class="tab-face" aria-hidden="true" data-char="dodge">🛹</span> سكيت نُمير</button>
+              <button type="button" role="tab" aria-selected="false" data-board="race"><span class="tab-face" aria-hidden="true" data-char="race">🏎️</span> ورشة مرام وشيخة</button>
+              <button type="button" role="tab" aria-selected="false" data-board="fort"><span class="tab-face" aria-hidden="true" data-char="fort">🏰</span> قلعة آدم</button>
+            </div>
+          </div>
+          <div id="boardBody" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="aboutTitle">
+      <div class="container">
+        <div class="sec-head">
+          <span class="sec-icon" aria-hidden="true">👦</span>
+          <div>
+            <h2 id="aboutTitle">عن سالم</h2>
+            <p>مين هو سالم؟</p>
+          </div>
+        </div>
+        <div class="about-grid">
+          <img class="about-photo" id="aboutPhoto" alt="صورة سالم" loading="lazy" />
+          <div class="about-body">
+            <div>
+              <div class="about-name" id="aboutName"></div>
+              <div class="chip-row" id="aboutNicks" style="margin-top:10px"></div>
+            </div>
+            <p class="about-bio" id="aboutBio"></p>
+            <dl class="facts" id="aboutFacts"></dl>
+            <div>
+              <div class="sub-label">أنا</div>
+              <div class="chip-row" id="aboutTags"></div>
+            </div>
+            <div id="aboutGoalsWrap">
+              <div class="sub-label">🚀 أهدافي المستقبلية</div>
+              <div class="chip-row" id="aboutGoals"></div>
+            </div>
+            <div id="aboutDevicesWrap">
+              <div class="sub-label">أجهزتي</div>
+              <div class="devices" id="aboutDevices"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="sections"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><span class="ltr">SALIMTRX</span> <span id="year"></span> — صُنع بـ ❤️ و 🎮</span>
+      <a href="admin.html" rel="nofollow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        لوحة التحكم
+      </a>
+    </div>
+  </footer>
+
+  <dialog class="dlg" id="itemDialog" aria-labelledby="dlgTitle">
+    <button class="icon-btn dlg-close" type="button" id="dlgClose" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="dlg-media" id="dlgMedia"></div>
+    <div class="dlg-body">
+      <h3 class="dlg-title" id="dlgTitle"></h3>
+      <p class="dlg-sub" id="dlgSub"></p>
+      <p class="dlg-desc" id="dlgDesc"></p>
+      <div class="dlg-actions" id="dlgActions"></div>
+    </div>
+  </dialog>
+
+  <div class="game-overlay" id="gameOverlay" role="dialog" aria-modal="true" aria-label="لعبة" hidden>
+    <div class="game-box">
+      <button class="icon-btn dlg-close" type="button" id="gameClose" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <div id="gameBody"></div>
+    </div>
+  </div>
+
+  <script src="assets/shared.js?v=2"></script>
+  <script src="assets/app.js?v=4"></script>
+  <script src="assets/games.js?v=9"></script>
+  <script src="assets/studio.js?v=1"></script>
+  <script src="assets/arcade.js?v=5"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "settings": {
+    "showArcade": true,
+    "showVisits": true
+  },
+  "profile": {
+    "name": "SALIM AL-HABSI",
+    "handle": "SALIM TRX",
+    "tagline": "Gamer ✦ The Leader 👑",
+    "nicknames": ["Salim TRX", "القائد"],
+    "location": "عُمان 🇴🇲",
+    "birthdate": "2018-01-08",
+    "avatar": "pic/salim.png",
+    "photo": "pic/Salimbg.jpeg",
+    "bio": "أسطورة عُمانية — مولود في 8 يناير 2018.\nجناح أيمن في الملعب ⚽، وقيمر ما يقدر أحد يوقفه 🎮.\nمستقبلاً مستريمر محترف ورياضي من الدرجة الأولى. الرحلة بادية الحين! 🚀",
+    "tags": ["🇴🇲 عُماني", "⚽ جناح أيمن", "🎮 قيمر", "📺 مستريمر المستقبل", "🏃 رياضي", "👑 القائد"],
+    "goals": ["📺 مستريمر محترف", "🏃 رياضي محترف"],
+    "devices": [
+      { "name": "PlayStation 5", "image": "pic/PS5.png" },
+      { "name": "iPad Pro", "image": "pic/iPad.png" }
+    ],
+    "card": {
+      "rating": 99,
+      "position": "RW",
+      "club": "FC Barcelona",
+      "stats": [
+        { "label": "SPD", "value": 95 },
+        { "label": "DRI", "value": 92 },
+        { "label": "SHO", "value": 88 },
+        { "label": "PAS", "value": 87 },
+        { "label": "GAM", "value": 99 },
+        { "label": "LDR", "value": 99 }
+      ]
+    }
+  },
+  "sections": [
+    {
+      "id": "achievements",
+      "title": "إنجازاتي",
+      "subtitle": "كل إنجاز جديد ينضاف هنا 🏆",
+      "icon": "🏆",
+      "layout": "timeline",
+      "visible": true,
+      "items": []
+    },
+    {
+      "id": "games",
+      "title": "ألعابي",
+      "subtitle": "أحلى 12 لعبة عندي — اضغط على أي لعبة وتروح لصفحتها 🎮",
+      "icon": "🎮",
+      "layout": "tiles",
+      "ranked": true,
+      "visible": true,
+      "items": [
+        { "title": "Brawl Stars", "image": "pic/brawlstars.png", "link": "https://supercell.com/en/games/brawlstars/", "rating": 5 },
+        { "title": "Minecraft", "image": "pic/minecraft.png", "link": "https://www.minecraft.net/en-us/get-minecraft", "rating": 5 },
+        { "title": "Roblox", "image": "pic/roblox.png", "link": "https://www.roblox.com/", "rating": 5 },
+        { "title": "Fortnite", "image": "pic/Fortnite.png", "link": "https://www.fortnite.com/", "rating": 5 },
+        { "title": "Need for Speed", "image": "pic/nfs.png", "link": "https://www.ea.com/games/need-for-speed", "rating": 4 },
+        { "title": "Subway Surfers", "image": "pic/subway.png", "link": "https://apps.apple.com/app/subway-surfers/id512939461", "rating": 4 },
+        { "title": "Crash Bandicoot", "image": "pic/ctr.png", "link": "https://www.crashbandicoot.com/", "rating": 4 },
+        { "title": "Stumble Guys", "image": "pic/stumbleguys.png", "link": "https://www.stumbleguys.com/", "rating": 4 },
+        { "title": "Fall Guys", "image": "pic/FallGuys.png", "link": "https://www.fallguys.com/", "rating": 4 },
+        { "title": "Tekken 6", "image": "pic/Tekken.png", "link": "https://en.wikipedia.org/wiki/Tekken_6", "rating": 4 },
+        { "title": "EA Sports FC 26", "image": "pic/fc26-logo.png", "link": "https://www.ea.com/games/ea-sports-fc/fc-26", "rating": 5 },
+        { "title": "Astro's Playroom", "image": "pic/astro.png", "link": "https://www.playstation.com/en-us/games/astros-playroom/", "rating": 5 }
+      ]
+    },
+    {
+      "id": "movies",
+      "title": "أفلامي المفضلة",
+      "subtitle": "اضغط على أي فيلم وتشوف صفحته 🍿",
+      "icon": "🎬",
+      "layout": "posters",
+      "ranked": true,
+      "visible": true,
+      "items": [
+        { "title": "The Super Mario Bros. Movie", "subtitle": "رسوم متحركة، مغامرات 🍄", "image": "pic/supermarioposter.png", "link": "https://www.imdb.com/title/tt6718170/" },
+        { "title": "Sonic the Hedgehog", "subtitle": "أكشن، مغامرات 💨", "image": "pic/sonicposter.png", "link": "https://www.imdb.com/title/tt3794354/" },
+        { "title": "Minions", "subtitle": "رسوم متحركة، كوميديا 🟡", "image": "pic/minionsposter.png", "link": "https://www.imdb.com/title/tt2293640/" },
+        { "title": "The Garfield Movie", "subtitle": "رسوم متحركة، كوميديا 🐱", "image": "pic/garfildposter.png", "link": "https://www.imdb.com/title/tt5113044/" },
+        { "title": "Lilo & Stitch", "subtitle": "رسوم متحركة، عائلي 💙", "image": "pic/lilostitchposter.png", "link": "https://www.imdb.com/title/tt0275847/" },
+        { "title": "The Meg", "subtitle": "أكشن، إثارة 🦈", "image": "pic/themegposter.png", "link": "https://www.imdb.com/title/tt4779682/" },
+        { "title": "Bluey", "subtitle": "رسوم متحركة، عائلي 🐶", "image": "pic/Bluey.png", "link": "https://www.imdb.com/title/tt7678620/" },
+        { "title": "Peppa Pig", "subtitle": "رسوم متحركة، أطفال 🐷", "image": "pic/peppapig.png", "link": "https://www.imdb.com/title/tt0360952/" }
+      ]
+    },
+    {
+      "id": "football",
+      "title": "كرة القدم هي الحياة",
+      "subtitle": "مركزي: جناح أيمن زي João Cancelo 🔥 — فريقي FC Barcelona",
+      "icon": "⚽",
+      "layout": "people",
+      "visible": true,
+      "items": [
+        { "title": "Messi", "subtitle": "Inter Miami", "image": "pic/messi.png", "rating": 5 },
+        { "title": "Lamine Yamal", "subtitle": "FC Barcelona", "image": "pic/lamine.png", "rating": 5 },
+        { "title": "C. Ronaldo", "subtitle": "Al Nassr", "image": "pic/ronaldo.png", "rating": 5 }
+      ]
+    },
+    {
+      "id": "hobbies",
+      "title": "هواياتي",
+      "subtitle": "اللي يخليني أنا أنا 🔥",
+      "icon": "✨",
+      "layout": "list",
+      "visible": true,
+      "items": [
+        { "title": "جيمنق على البلايستيشن", "description": "PS5 كل يوم — Brawl Stars, Fortnite, Tekken 6. ألعب عشان أفوز دايماً.", "image": "pic/PS5.png" },
+        { "title": "جيمنق على الآيباد", "description": "Subway Surfers, Roblox, Stumble Guys في أي مكان وأي وقت!", "image": "pic/iPad.png" },
+        { "title": "بث مباشر ومحتوى", "description": "أشوف كليبات الجيمنق والهايلايتس وبكرة أسوي محتوى بنفسي! 📺", "image": "pic/YouTube.png" },
+        { "title": "موسيقى", "description": "دايماً فيه موسيقى لما أجيم أو أتدرب.", "emoji": "🎵" }
+      ]
+    },
+    {
+      "id": "characters",
+      "title": "شخصياتي المفضلة",
+      "subtitle": "اضغط على أي شخصية وتعرف عليها أكثر 🎭",
+      "icon": "🦸",
+      "layout": "tiles",
+      "visible": true,
+      "items": [
+        { "title": "Sonic", "subtitle": "Sonic the Hedgehog", "image": "pic/sonic.png", "emoji": "💙", "description": "أسرع قنفذ في العالم — يرتكض بسرعة الصوت! أزرق، شعره منتفش، وما يوقف أبداً. يحارب الدكتور إيغمان عشان يحمي أصحابه. نجم ألعاب وكارتونات وأفلام. Way past cool! ⚡🔵", "link": "https://www.imdb.com/title/tt3794354/" },
+        { "title": "Catboy", "subtitle": "PJ Masks", "image": "pic/catboy.png", "emoji": "🐱", "description": "اسمه الحقيقي: Connor. يتحول لـ Catboy في الليل بلباس قطة زرقاء! سرعة خارقة، آذان تسمع كل شي، وقدرة يتسلق الجدران. دايماً جاهز ينقذ اليوم! 🌙🔵", "link": "https://www.imdb.com/title/tt4116952/" },
+        { "title": "Devil Jin", "subtitle": "Tekken", "image": "pic/jin.png", "emoji": "😈", "description": "تحويل الشيطان لـ Jin Kazama — من أخطر المقاتلين في Tekken. أجنحة سوداء ضخمة، ليزر الشيطان، وقوة لا تُوقف. ظلام محض، هيمنة محضة. 👿⚡", "link": "https://en.wikipedia.org/wiki/Jin_Kazama" },
+        { "title": "Lamine Yamal", "subtitle": "FC Barcelona", "image": "pic/lamine.png", "emoji": "⭐", "description": "مولود 16 يوليو 2007 — أصغر لاعب يسجل هدف في تاريخ UEFA Euros! جناح أيمن لـ FC Barcelona، ومن أفضل اللاعبين على الكوكب. مستقبل الـ GOAT؟ بالتأكيد! 🔵🔴🏆", "link": "https://www.transfermarkt.com/lamine-yamal/profil/spieler/982437" },
+        { "title": "Enderman", "subtitle": "Minecraft", "image": "pic/enderman.png", "emoji": "⬛", "description": "كائن غامض طوله 3 بلوكات من بُعد الـ End في Minecraft. يتنقل بغمضة عين، يحمل البلوكات، ويكره الماء بشكل مجنون. ما تنظر له في عيونه — بيجي عليك! 👁️🌑", "link": "https://minecraft.wiki/w/Enderman" }
+      ]
+    },
+    {
+      "id": "pets",
+      "title": "حيواناتي",
+      "subtitle": "أعز أصحابي للأبد 💛",
+      "icon": "🐾",
+      "layout": "people",
+      "visible": true,
+      "items": [
+        { "title": "Toast", "subtitle": "German Shepherd", "description": "حارس سالم وأعز صديق 🦴", "image": "pic/toast.png" },
+        { "title": "Muffin", "subtitle": "Shih Tzu", "description": "أسطورة صغيرة ناعمة 🤍", "image": "pic/muffin.png" },
+        { "title": "Mango", "subtitle": "Sun Conure", "description": "طير قوس قزح بأسلوب 🌈", "image": "pic/mango.png" },
+        { "title": "Flame", "subtitle": "Betta Fish", "description": "أكثر سمكة نارية على قيد الحياة 🐠", "image": "pic/flame.png" },
+        { "title": "Sushi", "subtitle": "African Silverbill", "description": "درّة أفريقية ما تسكت 💙", "image": "pic/sushi.png" },
+        { "title": "Mocha", "subtitle": "Cat", "description": "قطة موكا الناعمة 🧡", "image": "pic/mocha.png" },
+        { "title": "Cake", "subtitle": "Cat", "description": "حلوة زي اسمها 🩷", "image": "pic/cake.png" },
+        { "title": "Oreo", "subtitle": "Cat", "description": "أبيض وأسود زي البسكويت 🍪", "image": "pic/oreo.png" }
+      ]
+    },
+    {
+      "id": "foods",
+      "title": "أكلاتي المفضلة",
+      "subtitle": "من مطبخ بيتنا لطاولة الجيمنق — هاذي الأكلات اللي تشحن طاقتي 🔥",
+      "icon": "🍕",
+      "layout": "tiles",
+      "visible": true,
+      "items": [
+        { "title": "Khobiz Salalah", "subtitle": "أكلة عُمانية", "emoji": "🫓" },
+        { "title": "Omani Chai", "subtitle": "شاي تقليدي", "emoji": "☕" },
+        { "title": "Pizza", "subtitle": "المفضلة دايماً 🔥", "emoji": "🍕" },
+        { "title": "Qabooli", "subtitle": "طعم عُماني", "emoji": "🍚" }
+      ]
+    },
+    {
+      "id": "idol",
+      "title": "مثلي الأعلى",
+      "subtitle": "اللي يلهمني كل يوم",
+      "icon": "⭐",
+      "layout": "feature",
+      "visible": true,
+      "items": [
+        { "title": "MrBeast", "subtitle": "يوتيوبر، خيّر، وأسطورة حقيقية", "description": "لو تبي تنجح، لازم تكون مستعد تشتغل أكثر من أي أحد حولك وما تستسلم، مهما صار.", "image": "pic/YouTube.png", "emoji": "👑" },
+        { "title": "أكثر يوتيوبر مشترك في التاريخ — أسطورة من الدرجة الأولى.", "emoji": "▶️" },
+        { "title": "غيّر حياة ناس وعطى الملايين للعمل الخيري. بطل حقيقي.", "emoji": "❤️" },
+        { "title": "بدأ من الصفر وبنى إمبراطورية — إلهام حقيقي مو كلام.", "emoji": "🔥" },
+        { "title": "حلم سالم: يكون MrBeast عُمان! 🎮", "emoji": "🎮" }
+      ]
+    },
+    {
+      "id": "instagram",
+      "title": "انستغرام",
+      "subtitle": "حسابين — اضغط وافتح 📲",
+      "icon": "📸",
+      "layout": "links",
+      "visible": true,
+      "items": [
+        { "title": "@salim.trx", "subtitle": "شخصي", "description": "قيمر عُماني 🎮، جناح أيمن ⚽\nBrawl Stars, Fortnite, Roblox 🔥\nالقائد 👑 من عُمان", "link": "https://www.instagram.com/salim.trx" },
+        { "title": "@trx.skins.om", "subtitle": "متجر", "description": "متجر سكنات رسمي 🛒\nسكنات وآيتمز للألعاب 🎮\nأفضل متجر جيمنق في عُمان", "link": "https://www.instagram.com/trx.skins.om" }
+      ]
+    }
+  ]
+}
